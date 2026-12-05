@@ -52,7 +52,7 @@ export function SettingsProjectCoordinatorRouteScreen() {
       .filter((project) => selectedEnvironmentIds.has(project.environmentId)) ?? [];
 
   return (
-    <SettingsScreen title={gt("Coordinator")}>
+    <SettingsScreen title={gt`Coordinator`}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
@@ -137,33 +137,27 @@ function ProjectCoordinatorContent(props: {
         </View>
       </View>
 
-      <SettingsSection title={gt("Conversation")}>
+      <SettingsSection title={gt`Conversation`}>
         <ListActionRow
           icon="text.bubble"
-          label={
-            coordinatorThread === null ? gt("Start the coordinator") : gt("Open the coordinator")
-          }
+          label={coordinatorThread === null ? gt`Start the coordinator` : gt`Open the coordinator`}
           description={
             coordinatorThread === null
-              ? gt("Give the project a first goal, and its coordinator starts the work.")
-              : gt("The conversation that plans this project's work and starts its threads.")
+              ? gt`Give the project a first goal, and its coordinator starts the work.`
+              : gt`The conversation that plans this project's work and starts its threads.`
           }
           onPress={openCoordinator}
         />
         <ListActionRow
           icon="arrow.clockwise"
-          label={gt("Restart the conversation")}
-          description={gt(
-            "Starts a fresh conversation that reads the goal, instructions and memory. The current one is archived.",
-          )}
+          label={gt`Restart the conversation`}
+          description={gt`Starts a fresh conversation that reads the goal, instructions and memory. The current one is archived.`}
           disabled={pending || coordinatorThread === null}
           onPress={() =>
             Dialog.confirm({
-              title: gt("Restart the conversation"),
-              message: gt(
-                "The current conversation is archived and a new one starts with the project's context. Archived chats stay available.",
-              ),
-              confirmText: gt("Restart"),
+              title: gt`Restart the conversation`,
+              message: gt`The current conversation is archived and a new one starts with the project's context. Archived chats stay available.`,
+              confirmText: gt`Restart`,
               destructive: true,
               onConfirm: () => navigation.navigate("ProjectSetup", { projectKey }),
             })
@@ -171,15 +165,11 @@ function ProjectCoordinatorContent(props: {
         />
         <ListActionRow
           icon={settings.projectPaused ? "play" : "pause"}
-          label={settings.projectPaused ? gt("Resume the project") : gt("Pause the project")}
+          label={settings.projectPaused ? gt`Resume the project` : gt`Pause the project`}
           description={
             settings.projectPaused
-              ? gt(
-                  "Paused. New messages, threads and scheduled runs wait until you resume, and running threads were stopped.",
-                )
-              : gt(
-                  "Stops the coordinator and every running thread, and holds new work until you resume.",
-                )
+              ? gt`Paused. New messages, threads and scheduled runs wait until you resume, and running threads were stopped.`
+              : gt`Stops the coordinator and every running thread, and holds new work until you resume.`
           }
           disabled={pending}
           onPress={() => void save({ projectPaused: !settings.projectPaused })}
@@ -187,38 +177,32 @@ function ProjectCoordinatorContent(props: {
       </SettingsSection>
 
       <ProjectTextSetting
-        title={gt("Goal")}
-        description={gt("One line every thread sees, and the project list shows.")}
+        title={gt`Goal`}
+        description={gt`One line every thread sees, and the project list shows.`}
         setting="projectGoal"
         value={settings.projectGoal}
         maxLength={PROJECT_GOAL_MAX_LENGTH}
-        placeholder={gt("Ship the billing API v2 across backend, web and iOS")}
+        placeholder={gt`Ship the billing API v2 across backend, web and iOS`}
         onSave={(value) => void save({ projectGoal: value })}
       />
       <ProjectTextSetting
-        title={gt("Instructions")}
-        description={gt(
-          "Standing rules every new thread receives, including the coordinator. Rules for one repository belong in its AGENTS.md.",
-        )}
+        title={gt`Instructions`}
+        description={gt`Standing rules every new thread receives, including the coordinator. Rules for one repository belong in its AGENTS.md.`}
         setting="projectInstructions"
         value={settings.projectInstructions}
         maxLength={PROJECT_INSTRUCTIONS_MAX_LENGTH}
         multiline
-        placeholder={gt(
-          "What the project is for, where work happens, how a thread checks its work, and what needs your go-ahead.",
-        )}
+        placeholder={gt`What the project is for, where work happens, how a thread checks its work, and what needs your go-ahead.`}
         onSave={(value) => void save({ projectInstructions: value })}
       />
       <ProjectTextSetting
-        title={gt("Memory")}
-        description={gt(
-          "Notes agents keep for later threads: decisions, requirements and pitfalls. Ask any thread in the project to remember or forget something.",
-        )}
+        title={gt`Memory`}
+        description={gt`Notes agents keep for later threads: decisions, requirements and pitfalls. Ask any thread in the project to remember or forget something.`}
         setting="projectMemory"
         value={settings.projectMemory}
         maxLength={PROJECT_MEMORY_MAX_LENGTH}
         multiline
-        placeholder={gt("Nothing saved yet.")}
+        placeholder={gt`Nothing saved yet.`}
         onSave={(value) => void save({ projectMemory: value })}
       />
     </>
@@ -259,16 +243,13 @@ function ProjectTextSetting(props: {
         />
         <View className="flex-row items-center justify-between gap-2">
           <Text className="text-xs tabular-nums text-foreground-muted">
-            {gt("{used} of {max} characters", {
-              used: text.length.toLocaleString(),
-              max: props.maxLength.toLocaleString(),
-            })}
+            {gt`${{ used: text.length.toLocaleString() }} of ${{ max: props.maxLength.toLocaleString() }} characters`}
           </Text>
           {dirty ? (
             <View className="flex-row gap-2">
-              <Button label={gt("Discard")} size="compact" onPress={() => setDraft(null)} />
+              <Button label={gt`Discard`} size="compact" onPress={() => setDraft(null)} />
               <Button
-                label={gt("Save")}
+                label={gt`Save`}
                 size="compact"
                 tone="primary"
                 onPress={() => {

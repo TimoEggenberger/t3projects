@@ -236,7 +236,7 @@ function ProjectWorkRow({
           href={pr.url}
           target="_blank"
           rel="noreferrer"
-          aria-label={gt("Open linked pull request")}
+          aria-label={gt`Open linked pull request`}
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <PullRequestGlyph.pullRequest aria-hidden className="size-4" />

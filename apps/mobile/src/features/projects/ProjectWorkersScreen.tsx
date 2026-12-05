@@ -3,7 +3,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { ProjectThreadGroup } from "@t3tools/client-runtime/state/project-coordinator";
 import { useNavigation } from "@react-navigation/native";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,10 +21,13 @@ import { useProjectSummaries, useProjectThreadFamily } from "./useProjectSummari
 
 const GROUPS = [
   { id: "attention", label: msg("Needs you") },
-  { id: "working", label: msg("Working", { $context: "group of threads under way" }) },
+  { id: "working", label: msg({ context: "group of threads under way" })`Working` },
   { id: "inactive", label: msg("Inactive") },
   { id: "resolved", label: msg("Ready to review") },
-] as const satisfies ReadonlyArray<{ readonly id: ProjectThreadGroup; readonly label: string }>;
+] as const satisfies ReadonlyArray<{
+  readonly id: ProjectThreadGroup;
+  readonly label: string | Msg;
+}>;
 
 /**
  * A project's workers, grouped by what they need from a person, newest first inside a group.
@@ -49,7 +52,7 @@ export function ProjectWorkersScreen(props: { readonly projectKey: string }) {
 
   return (
     <View className="flex-1 bg-sheet">
-      <SheetHeader title={gt("Workers")} onClose={() => navigation.goBack()} />
+      <SheetHeader title={gt`Workers`} onClose={() => navigation.goBack()} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
@@ -57,10 +60,8 @@ export function ProjectWorkersScreen(props: { readonly projectKey: string }) {
         {workers.length === 0 ? (
           <View className="px-6 py-10">
             <EmptyState
-              title={gt("No workers yet")}
-              detail={gt(
-                "When the coordinator starts a thread for a piece of the work, it appears here with what it needs from you.",
-              )}
+              title={gt`No workers yet`}
+              detail={gt`When the coordinator starts a thread for a piece of the work, it appears here with what it needs from you.`}
               variant="plain"
             />
           </View>

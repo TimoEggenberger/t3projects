@@ -62,11 +62,11 @@ export function useCoordinatorStart(project: EnvironmentProject | null) {
     project === null
       ? null
       : !canOperate
-        ? gt("This connection has read-only access.")
+        ? gt`This connection has read-only access.`
         : settings.projectPaused
-          ? gt("This project is paused. Resume it in its project settings to start work.")
+          ? gt`This project is paused. Resume it in its project settings to start work.`
           : !modelSelection
-            ? gt("Enable a model in Provider Settings to start a conversation.")
+            ? gt`Enable a model in Provider Settings to start a conversation.`
             : null;
 
   const start = async (threadId: ThreadId, brief: string): Promise<string | null> => {
@@ -104,7 +104,7 @@ export function useCoordinatorStart(project: EnvironmentProject | null) {
     if (result._tag === "Failure") {
       if (isAtomCommandInterrupted(result)) return null;
       const error = squashAtomCommandFailure(result);
-      return errorDisplayMessage(error, m) ?? gt("Could not start the coordinator.");
+      return errorDisplayMessage(error, m) ?? gt`Could not start the coordinator.`;
     }
     return null;
   };

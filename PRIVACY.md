@@ -4,7 +4,7 @@ T3Projects collects no data about you or how you use it.
 
 ## What T3Projects does not do
 
-- **No analytics.** The usage analytics inherited from T3 Code ship without a destination and are off. They only run if you configure your own analytics host and key and opt in (`T3CODE_TELEMETRY_HOST`, `T3CODE_TELEMETRY_KEY`, `T3CODE_TELEMETRY_ENABLED=true`).
+- **No analytics.** The usage analytics inherited from T3 Code ship without a destination and are off. They only run if you configure your own analytics host and key (`T3CODE_TELEMETRY_HOST`, `T3CODE_TELEMETRY_KEY`); `T3CODE_TELEMETRY_ENABLED=false` turns them off again.
 - **No crash or connection reporting.** Mobile crash reports and connection traces have no receiver unless you set one up.
 - **No hosted services.** T3 Connect, sign-in, the hosted web app and over-the-air mobile updates are not configured. T3Projects never contacts T3 Code's servers.
 - **No automatic updates.** Updates come from `git pull` in your checkout.

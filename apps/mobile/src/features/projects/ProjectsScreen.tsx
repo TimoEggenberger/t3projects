@@ -1,7 +1,7 @@
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { part, plural, useGT, useMessages } from "gt-react-native";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -55,8 +55,8 @@ export function ProjectsScreen() {
   return (
     <View className="flex-1 bg-screen">
       <AppBar
-        title={gt("Projects")}
-        actions={[{ accessibilityLabel: gt("Add project"), icon: "plus", onPress: addProject }]}
+        title={gt`Projects`}
+        actions={[{ accessibilityLabel: gt`Add project`, icon: "plus", onPress: addProject }]}
       />
       <ScreenContent>
         {summaries.length === 0 && !ready ? (
@@ -67,11 +67,9 @@ export function ProjectsScreen() {
           <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 24 }}>
             <View className="px-6 py-12">
               <EmptyState
-                title={gt("Start with a project")}
-                detail={gt(
-                  "Add a repository or folder to give the coordinator a workspace for its tasks.",
-                )}
-                actionLabel={gt("Add project")}
+                title={gt`Start with a project`}
+                detail={gt`Add a repository or folder to give the coordinator a workspace for its tasks.`}
+                actionLabel={gt`Add project`}
                 onAction={addProject}
               />
             </View>
@@ -94,8 +92,8 @@ export function ProjectsScreen() {
               </View>
               <View className="items-center pt-5">
                 <Button
-                  label={gt("Add project")}
-                  accessibilityLabel={gt("Add project")}
+                  label={gt`Add project`}
+                  accessibilityLabel={gt`Add project`}
                   onPress={addProject}
                 />
               </View>
@@ -120,12 +118,20 @@ function ProjectRow(props: {
     workers.length === 0
       ? null
       : attentionCount > 0
-        ? gt("{count, plural, one {{count} thread needs you} other {{count} threads need you}}", {
-            count: attentionCount,
-          })
-        : gt("{count, plural, one {{count} worker} other {{count} workers}}", {
-            count: workers.length,
-          });
+        ? gt`${plural(
+            { count: attentionCount },
+            {
+              one: part`${{ count: attentionCount }} thread needs you`,
+              other: part`${{ count: attentionCount }} threads need you`,
+            },
+          )}`
+        : gt`${plural(
+            { count: workers.length },
+            {
+              one: part`${{ count: workers.length }} worker`,
+              other: part`${{ count: workers.length }} workers`,
+            },
+          )}`;
   return (
     <RowPressable
       accessibilityRole="button"
@@ -150,7 +156,7 @@ function ProjectRow(props: {
           </Text>
           <View className="mt-0.5 flex-row items-center gap-1.5">
             {coordinator === undefined ? (
-              <Text className="text-xs text-primary">{gt("Start a conversation")}</Text>
+              <Text className="text-xs text-primary">{gt`Start a conversation`}</Text>
             ) : presentation === null ? null : (
               <>
                 <SymbolView

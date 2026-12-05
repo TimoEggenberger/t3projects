@@ -98,17 +98,17 @@ export function ProjectCoordinatorSettings() {
   };
 
   return (
-    <SettingsSection id="project-coordinator" title={gt("Coordinator")}>
+    <SettingsSection id="project-coordinator" title={gt`Coordinator`}>
       <SettingsRow
         serverScoped
         settingKeys={["projectGoal"]}
         mixed={mixedGoal}
         {...searchableSetting("project-goal")}
-        description={gt("One line every thread in this project sees, and the project list shows.")}
+        description={gt`One line every thread in this project sees, and the project list shows.`}
         resetAction={
           !mixedGoal && settings.projectGoal !== "" ? (
             <SettingResetButton
-              ariaLabel={gt("Clear the project goal")}
+              ariaLabel={gt`Clear the project goal`}
               onClick={() => updateSettings({ projectGoal: "" })}
             />
           ) : null
@@ -117,13 +117,13 @@ export function ProjectCoordinatorSettings() {
         <div className="mt-3 max-w-2xl pb-3.5">
           <Input
             key={`${scopeKey}:${mixedGoal}:${settings.projectGoal}`}
-            aria-label={gt("Project goal")}
+            aria-label={gt`Project goal`}
             defaultValue={mixedGoal ? "" : settings.projectGoal}
             maxLength={PROJECT_GOAL_MAX_LENGTH}
             placeholder={
               mixedGoal
-                ? gt("Mixed. Enter a goal to apply to all selected targets.")
-                : gt("Ship the billing API v2 across backend, web and iOS")
+                ? gt`Mixed. Enter a goal to apply to all selected targets.`
+                : gt`Ship the billing API v2 across backend, web and iOS`
             }
             onBlur={(event) => {
               const value = event.target.value.trim();
@@ -144,15 +144,13 @@ export function ProjectCoordinatorSettings() {
         {...searchableSetting("coordinator-model")}
         description={
           settings.coordinatorModelSelection === null
-            ? gt(
-                "Model for the project conversation. Uses the model for new threads until you choose one.",
-              )
-            : gt("Model for the project conversation. Applies when the coordinator next starts.")
+            ? gt`Model for the project conversation. Uses the model for new threads until you choose one.`
+            : gt`Model for the project conversation. Applies when the coordinator next starts.`
         }
         resetAction={
           settings.coordinatorModelSelection !== null ? (
             <SettingResetButton
-              ariaLabel={gt("Use the model for new threads")}
+              ariaLabel={gt`Use the model for new threads`}
               onClick={() => setModel(null)}
             />
           ) : null
@@ -169,7 +167,7 @@ export function ProjectCoordinatorSettings() {
                 modelOptionsByInstance={modelOptions}
                 triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
                 {...(mixedModel
-                  ? { triggerLabel: gt("Mixed", { $context: "values differ across targets" }) }
+                  ? { triggerLabel: gt({ context: "values differ across targets" })`Mixed` }
                   : {})}
                 getModelDisabledReason={modelDisabledReason}
                 onOpenProviderSetup={(instanceId) => {
@@ -209,14 +207,12 @@ export function ProjectCoordinatorSettings() {
         settingKeys={["autoResumeLimitedThreads"]}
         mixed={mixedAutoResume}
         {...searchableSetting("project-auto-resume")}
-        description={gt(
-          "A thread or the coordinator stopped by a usage limit continues where it left off once the limit resets.",
-        )}
+        description={gt`A thread or the coordinator stopped by a usage limit continues where it left off once the limit resets.`}
         control={
           <Switch
             checked={!mixedAutoResume && settings.autoResumeLimitedThreads}
             onCheckedChange={(checked) => updateSettings({ autoResumeLimitedThreads: checked })}
-            aria-label={gt("Continue threads automatically when usage limits reset")}
+            aria-label={gt`Continue threads automatically when usage limits reset`}
           />
         }
       />
@@ -233,7 +229,7 @@ export function ProjectAdvancedSettings() {
   const mixedPaused = useScopedSettingsMixed(["projectPaused"]);
   const paused = !mixedPaused && settings.projectPaused;
   return (
-    <SettingsSection id="project-advanced" title={gt("Advanced")}>
+    <SettingsSection id="project-advanced" title={gt`Advanced`}>
       <SettingsRow
         serverScoped
         settingKeys={["projectPaused"]}
@@ -241,12 +237,8 @@ export function ProjectAdvancedSettings() {
         {...searchableSetting("project-pause")}
         description={
           paused
-            ? gt(
-                "Paused. Running threads were stopped, and new messages, threads and scheduled runs wait until you resume.",
-              )
-            : gt(
-                "Stops the coordinator and every running thread in this project, and holds new work until you resume.",
-              )
+            ? gt`Paused. Running threads were stopped, and new messages, threads and scheduled runs wait until you resume.`
+            : gt`Stops the coordinator and every running thread in this project, and holds new work until you resume.`
         }
         control={
           <Button
@@ -294,29 +286,25 @@ function ProjectNotificationsSettings() {
     <>
       <SettingsRow
         {...searchableSetting("project-notifications")}
-        description={gt(
-          "Sounds, toasts and desktop notifications when a thread in this project finishes or needs you. Saved on this device.",
-        )}
+        description={gt`Sounds, toasts and desktop notifications when a thread in this project finishes or needs you. Saved on this device.`}
         control={
           <Switch
             checked={!allMuted}
             disabled={keys.length === 0}
             onCheckedChange={(checked) => setQuiet("mutedNotificationProjects", !checked)}
-            aria-label={gt("Notifications for this project")}
+            aria-label={gt`Notifications for this project`}
           />
         }
       />
       <SettingsRow
         {...searchableSetting("project-completion-notifications")}
-        description={gt(
-          "Turn off completion alerts to hear only when a thread needs your attention.",
-        )}
+        description={gt`Turn off completion alerts to hear only when a thread needs your attention.`}
         control={
           <Switch
             checked={completionsEnabled}
             disabled={keys.length === 0 || allMuted}
             onCheckedChange={(checked) => setQuiet("quietCompletionProjects", !checked)}
-            aria-label={gt("Notify when threads finish")}
+            aria-label={gt`Notify when threads finish`}
           />
         }
       />
@@ -349,9 +337,9 @@ function RestartCoordinatorRow() {
       connected={connected}
       disabledReason={
         targets.length > 1
-          ? gt("Choose one environment to restart its coordinator.")
+          ? gt`Choose one environment to restart its coordinator.`
           : coordinator === undefined
-            ? gt("This project has no open coordinator conversation.")
+            ? gt`This project has no open coordinator conversation.`
             : null
       }
       pending={pending}
@@ -369,7 +357,7 @@ function RestartCoordinatorRow() {
           setPending(false);
           setError(
             thrownErrorMessage(squashAtomCommandFailure(archived), resolve) ??
-              gt("Could not archive the current conversation."),
+              gt`Could not archive the current conversation.`,
           );
           return;
         }
@@ -405,9 +393,7 @@ function RestartCoordinatorControl({
   return (
     <SettingsRow
       {...title}
-      description={gt(
-        "Archives the current coordinator conversation and starts a new one that reads the project's goal, instructions and memory.",
-      )}
+      description={gt`Archives the current coordinator conversation and starts a new one that reads the project's goal, instructions and memory.`}
       status={error ?? reason}
       control={
         <Button
@@ -426,28 +412,22 @@ function RestartCoordinatorControl({
 export function ProjectMemorySettings() {
   const gt = useGT();
   return (
-    <SettingsSection id="project-instructions-section" title={gt("Instructions and memory")}>
+    <SettingsSection id="project-instructions-section" title={gt`Instructions and memory`}>
       <ProjectTextSetting
         settingKey="projectInstructions"
         searchId="project-instructions"
         maxLength={PROJECT_INSTRUCTIONS_MAX_LENGTH}
-        description={gt(
-          "Standing rules every new thread in this project receives, including the coordinator. Rules for one repository belong in its AGENTS.md or CLAUDE.md.",
-        )}
-        placeholder={gt(
-          "What the project is for, where work happens, how a thread checks its work, and what needs your go-ahead.",
-        )}
-        resetLabel={gt("Clear the project instructions")}
+        description={gt`Standing rules every new thread in this project receives, including the coordinator. Rules for one repository belong in its AGENTS.md or CLAUDE.md.`}
+        placeholder={gt`What the project is for, where work happens, how a thread checks its work, and what needs your go-ahead.`}
+        resetLabel={gt`Clear the project instructions`}
       />
       <ProjectTextSetting
         settingKey="projectMemory"
         searchId="project-memory"
         maxLength={PROJECT_MEMORY_MAX_LENGTH}
-        description={gt(
-          "Notes agents keep for later threads, such as decisions, requirements and pitfalls. Ask any thread in the project to remember or forget something.",
-        )}
-        placeholder={gt("Nothing saved yet.")}
-        resetLabel={gt("Clear the project memory")}
+        description={gt`Notes agents keep for later threads, such as decisions, requirements and pitfalls. Ask any thread in the project to remember or forget something.`}
+        placeholder={gt`Nothing saved yet.`}
+        resetLabel={gt`Clear the project memory`}
       />
     </SettingsSection>
   );
@@ -516,7 +496,7 @@ function ProjectTextSetting({
           rows={6}
           maxLength={maxLength}
           placeholder={
-            mixed ? gt("Mixed. Text you save here applies to all selected targets.") : placeholder
+            mixed ? gt`Mixed. Text you save here applies to all selected targets.` : placeholder
           }
           onChange={(event) => setDraft({ key: draftKey, text: event.target.value })}
         />
@@ -562,28 +542,24 @@ export function ProjectUsageSettings() {
     .filter((thread) => projectId !== null && isProjectCoordinator(projectId, thread.threadId))
     .reduce((sum, thread) => sum + thread.inputTokens + thread.outputTokens, 0);
   return (
-    <SettingsSection id="project-usage-section" title={gt("Usage")}>
+    <SettingsSection id="project-usage-section" title={gt`Usage`}>
       <SettingsRow
         {...searchableSetting("project-usage")}
         description={
           targets.length > 1
-            ? gt("Token use in {environment}. Choose an environment to see another.", {
-                environment: target?.label ?? "",
-              })
-            : gt("Token use by thread, as the providers reported it.")
+            ? gt`Token use in ${{ environment: target?.label ?? "" }}. Choose an environment to see another.`
+            : gt`Token use by thread, as the providers reported it.`
         }
         status={
           usage.error
-            ? gt("Could not load usage.")
+            ? gt`Could not load usage.`
             : usage.isPending && threads.length === 0
-              ? gt("Loading usage…")
+              ? gt`Loading usage…`
               : threads.length === 0
-                ? gt("No reported token use yet.")
+                ? gt`No reported token use yet.`
                 : total === 0
                   ? null
-                  : gt("{share} of it went to the coordinator conversation.", {
-                      share: `${Math.round((coordinatorTotal / total) * 100)}%`,
-                    })
+                  : gt`${{ share: `${Math.round((coordinatorTotal / total) * 100)}%` }} of it went to the coordinator conversation.`
         }
         control={
           threads.length > 0 ? (

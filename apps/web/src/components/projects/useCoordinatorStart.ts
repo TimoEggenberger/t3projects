@@ -44,13 +44,13 @@ export function useCoordinatorStart(project: EnvironmentProject, connected: bool
       : null;
   const modelProvider = enabled.find((entry) => entry.instanceId === modelSelection?.instanceId);
   const unavailable = !connected
-    ? gt("Connect to this project’s runner to start a conversation.")
+    ? gt`Connect to this project’s runner to start a conversation.`
     : !canOperate
-      ? gt("This connection has read-only access.")
+      ? gt`This connection has read-only access.`
       : defaults?.projectPaused
-        ? gt("This project is paused. Resume it in its project settings to start work.")
+        ? gt`This project is paused. Resume it in its project settings to start work.`
         : !modelSelection
-          ? gt("Enable a model in Provider Settings to start a conversation.")
+          ? gt`Enable a model in Provider Settings to start a conversation.`
           : null;
 
   /** Resolves to an error message, or null once the new coordinator is open. */
@@ -74,7 +74,7 @@ export function useCoordinatorStart(project: EnvironmentProject, connected: bool
         bootstrap: {
           createThread: {
             projectId: project.id,
-            title: gt("Project coordinator"),
+            title: gt`Project coordinator`,
             modelSelection,
             runtimeMode,
             interactionMode: "default",
@@ -89,7 +89,7 @@ export function useCoordinatorStart(project: EnvironmentProject, connected: bool
     if (result._tag === "Failure") {
       return (
         thrownErrorMessage(squashAtomCommandFailure(result), resolve) ??
-        gt("Could not start the coordinator.")
+        gt`Could not start the coordinator.`
       );
     }
     await navigate({

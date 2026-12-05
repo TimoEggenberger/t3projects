@@ -38,15 +38,18 @@ const TEXT_FILE = /\.(?:[cm]?[jt]sx?|json|xml|css|html|nsh|svg|swift|kt)$/;
 // about the fork itself, such as "an unofficial fork of T3 Code", keep the name on purpose.
 const KEEP_LINE = /^\s*(?:\/\/|\/\*|\*|<!--|\{\/\*)|fork of|unofficial|\bupstream\b|T3 Tools/i;
 
+const CONFLICT_MARKER = /^(?:<{7}|>{7}) /m;
+
 // The fork writes these itself; upstream's changes to them do not apply.
 const FORK_OWNED = new Set(["README.md"]);
 
-// Same commands as scripts/i18n-check.ts.
-const GENERATE: Record<string, readonly [string, ...string[]]> = {
-  "apps/web": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/mobile": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/desktop": [process.execPath, "scripts/i18n-generate.mjs"],
-};
+// Same command as scripts/i18n-check.ts, without --check.
+const GENERATE: Record<string, readonly [string, ...string[]]> = Object.fromEntries(
+  ["apps/web", "apps/mobile", "apps/desktop"].map((app) => [
+    app,
+    [process.execPath, "node_modules/gt/bin/main.js", "generate"],
+  ]),
+);
 
 const root = NodePath.resolve(import.meta.dirname, "..");
 const git = (...args: string[]) =>
@@ -96,6 +99,8 @@ function rebrand(): string[] {
   for (const file of lines(git("ls-files", "--deduplicate")).filter(inScope)) {
     if (!NodeFS.existsSync(NodePath.join(root, file))) continue;
     const text = read(file);
+    // Rebranding a conflicted file would hide its conflict once staged.
+    if (CONFLICT_MARKER.test(text)) continue;
     const branded = rebrandText(text);
     if (branded === text) continue;
     write(file, branded);
@@ -270,7 +275,12 @@ function merge(ref: string) {
 function finish(ref = "MERGE_HEAD") {
   const rebranded = rebrand();
   if (rebranded.length > 0) git("add", "--", ...rebranded);
-  const left = unmerged();
+  const marked = lines(git("diff", "--cached", "--name-only")).filter(
+    (file) =>
+      NodeFS.statSync(NodePath.join(root, file), { throwIfNoEntry: false })?.isFile() === true &&
+      CONFLICT_MARKER.test(read(file)),
+  );
+  const left = [...new Set([...unmerged(), ...marked])];
   if (left.length > 0) {
     console.log(`Resolve these by hand, then run \`vp run fork:sync finish\`:\n${left.join("\n")}`);
     process.exit(1);

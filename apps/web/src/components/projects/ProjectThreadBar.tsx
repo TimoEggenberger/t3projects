@@ -32,7 +32,7 @@ export function ProjectThreadBar({
             size="sm-touch"
             variant="ghost"
             render={<Link to="/settings/projects" search={settingsSearch} />}
-            aria-label={gt("Project settings")}
+            aria-label={gt`Project settings`}
           >
             <Settings2Icon aria-hidden />
             <span className="max-sm:sr-only">
@@ -59,7 +59,7 @@ function PausedNotice({ project }: { project: EnvironmentProject }) {
       input: { projectId: project.id, paused: false },
     });
     setPending(false);
-    if (result._tag === "Failure") reportProjectFailure(gt("Could not resume the project"), result);
+    if (result._tag === "Failure") reportProjectFailure(gt`Could not resume the project`, result);
   };
   return (
     <div

@@ -7,7 +7,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigation } from "@react-navigation/native";
-import { T, useGT } from "gt-react-native";
+import { part, plural, T, useGT } from "gt-react-native";
 import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -73,38 +73,42 @@ function CoordinatorThreadBarContent(props: {
       <View className="flex-row items-center gap-1.5 px-3 py-1.5">
         <RowPressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Projects")}
+          accessibilityLabel={gt`Projects`}
           onPress={() => selectTab("projects")}
           className="rounded-lg"
         >
           <View className="flex-row items-center gap-1 px-2 py-1">
             <SymbolView name="chevron.left" size={13} tintColorClassName="accent-primary" />
-            <Text className="font-t3-medium text-sm text-primary">{gt("Projects")}</Text>
+            <Text className="font-t3-medium text-sm text-primary">{gt`Projects`}</Text>
           </View>
         </RowPressable>
         <View className="flex-1" />
         <RowPressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Project workers")}
+          accessibilityLabel={gt`Project workers`}
           onPress={() => navigation.navigate("ProjectWorkers", { projectKey: props.projectKey })}
           className="rounded-full"
         >
           <View className="flex-row items-center gap-1.5 rounded-full bg-card px-3 py-1">
             <SymbolView name="text.alignleft" size={13} tintColorClassName="accent-icon-muted" />
-            <Text className="text-sm text-foreground">{gt("Workers")}</Text>
+            <Text className="text-sm text-foreground">{gt`Workers`}</Text>
             <Text className="text-xs tabular-nums text-foreground-muted">{props.workerCount}</Text>
             {props.attentionCount === 0 ? null : (
               <Text className="text-xs font-t3-medium text-warning-foreground">
-                {gt("{count, plural, one {{count} needs you} other {{count} need you}}", {
-                  count: props.attentionCount,
-                })}
+                {gt`${plural(
+                  { count: props.attentionCount },
+                  {
+                    one: part`${{ count: props.attentionCount }} needs you`,
+                    other: part`${{ count: props.attentionCount }} need you`,
+                  },
+                )}`}
               </Text>
             )}
           </View>
         </RowPressable>
         <RowPressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Project settings")}
+          accessibilityLabel={gt`Project settings`}
           onPress={openProjectSettings}
           className="rounded-lg"
         >
@@ -123,8 +127,8 @@ function CoordinatorThreadBarContent(props: {
             <T>This project is paused. New messages and workers wait until you resume it.</T>
           </Text>
           <Button
-            label={gt("Resume in settings")}
-            accessibilityLabel={gt("Resume the project in its settings")}
+            label={gt`Resume in settings`}
+            accessibilityLabel={gt`Resume the project in its settings`}
             size="compact"
             onPress={openProjectSettings}
           />

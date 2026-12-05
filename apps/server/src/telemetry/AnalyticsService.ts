@@ -1,6 +1,6 @@
 // T3 ingest retains events and deduplicates retries by UUID.
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
+import { isCiEnvironment, isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
 import type { ClientOs } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
@@ -98,7 +98,7 @@ const WSL_DISTRO_FAMILIES = [
   ["docker-desktop", "docker-desktop"],
 ] as const;
 
-export const wslDistroFamily = (distroName: string): string | undefined => {
+const wslDistroFamily = (distroName: string): string | undefined => {
   const name = distroName.trim().toLowerCase();
   if (name === "") return undefined;
   return WSL_DISTRO_FAMILIES.find(([prefix]) => name.startsWith(prefix))?.[1] ?? "other";
@@ -149,10 +149,10 @@ export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
-  // Only a self-hosted ingest key and host can turn analytics on, and then only by opting in.
+  // Only a self-hosted ingest key and host can turn analytics on.
   const configured =
     telemetryConfig.ingestKey.trim() !== "" && telemetryConfig.ingestHost.trim() !== "";
-  const enabledByDefault = false;
+  const enabledByDefault = !isCiEnvironment(hostEnvironment);
   const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =

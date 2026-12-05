@@ -29,7 +29,7 @@ function MissingProject() {
   const navigation = useNavigation();
   return (
     <View className="flex-1 bg-screen">
-      <AppBar title={gt("Project")} onBack={() => navigation.goBack()} />
+      <AppBar title={gt`Project`} onBack={() => navigation.goBack()} />
       <ScreenContent>
         <View className="px-6 py-12">
           <Text className="text-center text-base text-foreground-muted">
@@ -107,8 +107,8 @@ function ProjectSetupContent(props: { readonly project: EnvironmentProject }) {
                   <T>This project already has a conversation</T>
                 </Text>
                 <Button
-                  label={gt("Open conversation")}
-                  accessibilityLabel={gt("Open conversation")}
+                  label={gt`Open conversation`}
+                  accessibilityLabel={gt`Open conversation`}
                   onPress={openConversation}
                 />
               </View>
@@ -119,18 +119,18 @@ function ProjectSetupContent(props: { readonly project: EnvironmentProject }) {
                     <T>What should the project do first?</T>
                   </Text>
                   <AppTextInput
-                    accessibilityLabel={gt("What should the project do first?")}
+                    accessibilityLabel={gt`What should the project do first?`}
                     className="min-h-28 rounded-xl border-continuous bg-card px-3 py-2 text-base text-foreground"
                     value={brief}
                     onChangeText={setBrief}
                     multiline
                     maxLength={24000}
                     editable={!sending}
-                    placeholder={gt("Give the coordinator a goal and how you’ll know it’s done…")}
+                    placeholder={gt`Give the coordinator a goal and how you’ll know it’s done…`}
                     textAlignVertical="top"
                   />
                   <Text className="text-xs text-foreground-muted">
-                    {unavailable ?? gt("The coordinator plans the work and starts worker threads.")}
+                    {unavailable ?? gt`The coordinator plans the work and starts worker threads.`}
                   </Text>
                 </View>
                 {error === null ? null : (
@@ -139,8 +139,8 @@ function ProjectSetupContent(props: { readonly project: EnvironmentProject }) {
                   </Text>
                 )}
                 <Button
-                  label={sending ? gt("Starting…") : gt("Start coordination")}
-                  accessibilityLabel={gt("Start coordination")}
+                  label={sending ? gt`Starting…` : gt`Start coordination`}
+                  accessibilityLabel={gt`Start coordination`}
                   disabled={sending || unavailable !== null || brief.trim() === ""}
                   loading={sending}
                   onPress={() => void submit()}

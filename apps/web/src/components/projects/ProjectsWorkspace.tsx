@@ -98,7 +98,7 @@ export function ProjectsWorkspace({ projectKey }: { projectKey: string | undefin
 
   return (
     <SidebarInset
-      {...workspaceAreaProps("home", 1, gt("Projects"))}
+      {...workspaceAreaProps("home", 1, gt`Projects`)}
       role="main"
       className="h-dvh min-h-0 overflow-hidden"
     >
@@ -160,7 +160,7 @@ export function ProjectsWorkspace({ projectKey }: { projectKey: string | undefin
           <ProjectSetup key={keyFor(selected)} project={selected} />
         ) : (
           <nav
-            aria-label={gt("Project list")}
+            aria-label={gt`Project list`}
             className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-8 sm:py-9"
           >
             <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
@@ -326,7 +326,7 @@ function RestoreCoordinator({ coordinator }: { coordinator: ScopedThreadRef }) {
     if (result._tag === "Failure") {
       setError(
         thrownErrorMessage(squashAtomCommandFailure(result), resolve) ??
-          gt("Could not restore the coordinator."),
+          gt`Could not restore the coordinator.`,
       );
       return;
     }
@@ -404,7 +404,7 @@ function StartCoordinator({
       </label>
       <Textarea
         id={labelId}
-        placeholder={gt("Give the coordinator a goal and how you’ll know it’s done…")}
+        placeholder={gt`Give the coordinator a goal and how you’ll know it’s done…`}
         value={brief}
         rows={3}
         maxLength={24000}
