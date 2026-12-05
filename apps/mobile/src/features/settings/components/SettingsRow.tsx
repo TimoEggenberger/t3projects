@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { CommonActions, useNavigation, useRoute } from "@react-navigation/native";
 import { use, type ComponentProps } from "react";
 import { Platform } from "react-native";
 
@@ -37,7 +37,9 @@ export function SettingsRow(props: {
   const onPress = () => {
     if (props.target) {
       if (inList) openSettings(navigation, props.target);
-      else navigation.navigate(props.target);
+      // Pushed below the list, any settings page is a plain route name; the union of every page
+      // is wider than `navigate`'s overloads resolve, so dispatch the action directly.
+      else navigation.dispatch(CommonActions.navigate(props.target));
     } else if (props.fullScreenTarget) {
       navigation.navigate(props.fullScreenTarget);
     } else {

@@ -11,6 +11,8 @@ import { RELEASED_COMPLETION_GRACE_MS } from "./ThreadNotificationCoordinator.lo
 const state = vi.hoisted(() => ({
   mode: "notifications",
   inApp: false,
+  muted: {} as Record<string, true>,
+  quietCompletions: {} as Record<string, true>,
   toast: vi.fn(),
   closeToast: vi.fn(),
   shells: null as unknown as { set: (id: string, value: unknown) => void },
@@ -76,6 +78,8 @@ vi.mock(import("../hooks/useSettings"), async (original) => ({
   getClientSettings: (() => ({
     notificationMode: state.mode,
     inAppNotificationsEnabled: state.inApp,
+    mutedNotificationProjects: state.muted,
+    quietCompletionProjects: state.quietCompletions,
   })) as never,
 }));
 vi.mock(import("../threadNotifications"), async (original) => ({
@@ -199,6 +203,8 @@ function setup() {
   stack.defer(() => testRegistry.dispose());
   state.mode = "notifications";
   state.inApp = false;
+  state.muted = {};
+  state.quietCompletions = {};
   state.settingsListeners.clear();
   registry.set(environmentIdsAtom, ["one", "two"]);
   state.shells.set("one", shell());
@@ -292,6 +298,43 @@ it("presents completion notifications and sound as soon as the shell completes",
   );
   expect(TestNotification.sent.map((sent) => sent.title)).toEqual(["Thread completed"]);
   expect(state.sound).toHaveBeenCalledWith("completion", expect.any(Function));
+});
+
+it("stays quiet for a project muted on this device and still notifies for others", async () => {
+  await using app = setup();
+  state.mode = "notifications-and-sound";
+  state.muted = { "one:project": true };
+  app.start();
+  const completed = shell({
+    latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+  });
+  state.shells.set("one", completed);
+  expect(TestNotification.sent).toEqual([]);
+  expect(state.sound).not.toHaveBeenCalled();
+
+  state.shells.set("two", completed);
+  expect(TestNotification.sent.map((sent) => sent.title)).toEqual(["Thread completed"]);
+});
+
+it("can notify only when a thread needs attention in one project", async () => {
+  await using app = setup();
+  state.mode = "notifications-and-sound";
+  state.quietCompletions = { "one:project": true };
+  app.start();
+
+  const completed = shell({
+    latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+  });
+  state.shells.set("one", completed);
+  expect(TestNotification.sent).toEqual([]);
+  expect(state.sound).not.toHaveBeenCalled();
+
+  state.shells.set("one", shell({ hasPendingApprovals: true }));
+  state.shells.set("two", completed);
+  expect(TestNotification.sent.map((sent) => sent.title)).toEqual([
+    "Approval needed",
+    "Thread completed",
+  ]);
 });
 
 it.each([

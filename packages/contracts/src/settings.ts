@@ -35,7 +35,13 @@ import {
   ProviderOptionSelections,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { ProjectScript, type ProjectMutation } from "./project.ts";
+import {
+  ProjectGoal,
+  ProjectInstructions,
+  ProjectMemory,
+  ProjectScript,
+  type ProjectMutation,
+} from "./project.ts";
 import { DEFAULT_RUNTIME_MODE, RuntimeMode } from "./providerPolicy.ts";
 import { BrowserProfile, BrowserProfileId, DEFAULT_BROWSER_PROFILE_ID } from "./browserProfile.ts";
 import {
@@ -588,6 +594,13 @@ export const ClientSettingsSchema = Schema.Struct({
     TrimmedNonEmptyString,
     SidebarProjectGroupingMode,
   ).pipe(Schema.withDecodingDefault(Effect.succeed({}))),
+  /** Scoped project keys (`environmentId:projectId`) whose threads notify nothing on this device. */
+  mutedNotificationProjects: Schema.Record(TrimmedNonEmptyString, Schema.Literal(true)).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
+  quietCompletionProjects: Schema.Record(TrimmedNonEmptyString, Schema.Literal(true)).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   sidebarProjectSortOrder: SidebarProjectSortOrder.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDEBAR_PROJECT_SORT_ORDER)),
   ),
@@ -1256,6 +1269,12 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "speechProjectCustomWords",
   "mcpServers",
   "disabledSkills",
+  "autoResumeLimitedThreads",
+  "projectGoal",
+  "projectInstructions",
+  "projectMemory",
+  "coordinatorModelSelection",
+  "projectPaused",
 ] as const;
 export type ProjectScopedServerSettingKey = (typeof PROJECT_SCOPED_SERVER_SETTING_KEYS)[number];
 
@@ -1300,6 +1319,12 @@ export const ProjectSettingsOverrides = Schema.Struct({
   // Sparse: merged per name over the environment's value, not a replacement.
   mcpServers: ForwardCompatibleOptional(McpServerProjectOverrides),
   disabledSkills: ForwardCompatibleOptional(DisabledSkillsProjectOverride),
+  autoResumeLimitedThreads: Schema.optionalKey(Schema.Boolean),
+  projectGoal: Schema.optionalKey(ProjectGoal),
+  projectInstructions: Schema.optionalKey(ProjectInstructions),
+  projectMemory: Schema.optionalKey(ProjectMemory),
+  coordinatorModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
+  projectPaused: Schema.optionalKey(Schema.Boolean),
 } satisfies Record<ProjectScopedServerSettingKey | "providerInstances", unknown>);
 export type ProjectSettingsOverrides = typeof ProjectSettingsOverrides.Type;
 
@@ -1327,6 +1352,7 @@ const NULLABLE_PROJECT_SETTINGS_OVERRIDES: ReadonlySet<ProjectScopedServerSettin
   "reviewGuideModelSelection",
   "pullRequestMergeMethod",
   "sidebarAutoSettleAfterDays",
+  "coordinatorModelSelection",
 ]);
 
 /** Reclaimable bytes from which the offline `t3 doctor` repair is worth suggesting. */
@@ -1532,6 +1558,18 @@ export const ServerSettings = Schema.Struct({
   idleCompaction: Schema.optionalKey(IdleCompactionMode),
   snoozeLimitedThreads: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   autoResumeLimitedThreads: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** Project-only: the one-line goal of a Projects coordinator. */
+  projectGoal: ProjectGoal.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  /** Project-only: standing rules every new thread in the project receives. */
+  projectInstructions: ProjectInstructions.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  /** Project-only: notes agents keep for later threads in the project. */
+  projectMemory: ProjectMemory.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  /** Project-only: the coordinator's model; null uses the project's thread default. */
+  coordinatorModelSelection: Schema.NullOr(ModelSelection).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
+  /** Project-only: refuses new turns for the project's threads until resumed. */
+  projectPaused: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   snoozePresets: SnoozePresetSettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SNOOZE_PRESETS)),
   ),
@@ -1995,6 +2033,11 @@ export const ServerSettingsPatch = Schema.Struct({
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   sidebarAutoSettleOnMerge: Schema.optionalKey(Schema.Boolean),
   autoResumeLimitedThreads: Schema.optionalKey(Schema.Boolean),
+  projectGoal: Schema.optionalKey(ProjectGoal),
+  projectInstructions: Schema.optionalKey(ProjectInstructions),
+  projectMemory: Schema.optionalKey(ProjectMemory),
+  coordinatorModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
+  projectPaused: Schema.optionalKey(Schema.Boolean),
   snoozeLimitedThreads: Schema.optionalKey(Schema.Boolean),
   snoozePresets: Schema.optionalKey(SnoozePresetSettings),
   hiddenThreadTags: Schema.optionalKey(Schema.Array(Schema.String)),
@@ -2232,6 +2275,12 @@ export const ClientSettingsPatch = Schema.Struct({
   sidebarProjectGroupingMode: Schema.optionalKey(SidebarProjectGroupingMode),
   sidebarProjectGroupingOverrides: Schema.optionalKey(
     Schema.Record(TrimmedNonEmptyString, SidebarProjectGroupingMode),
+  ),
+  mutedNotificationProjects: Schema.optionalKey(
+    Schema.Record(TrimmedNonEmptyString, Schema.Literal(true)),
+  ),
+  quietCompletionProjects: Schema.optionalKey(
+    Schema.Record(TrimmedNonEmptyString, Schema.Literal(true)),
   ),
   sidebarProjectSortOrder: Schema.optionalKey(SidebarProjectSortOrder),
   sidebarThreadSortOrder: Schema.optionalKey(SidebarThreadSortOrder),

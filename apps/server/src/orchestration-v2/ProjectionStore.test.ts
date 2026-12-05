@@ -3442,14 +3442,21 @@ it.effect("SQL shells read a subagent family and a worktree's threads", () =>
     yield* createThread({ name: "windows", worktreePath: "C:\\Répo\\WT" });
 
     const family = (threadId: ThreadId) =>
-      store
-        .getShellSnapshot({ location: "active", familyOf: threadId })
-        .pipe(Effect.map((snapshot) => snapshot.threads.map((thread) => thread.id)));
-    // Any member, or the root itself, names the same active tree, root included.
-    const tree = [id("root"), id("child"), id("grandchild")];
-    assert.sameMembers([...(yield* family(id("root")))], tree);
-    assert.sameMembers([...(yield* family(id("grandchild")))], tree);
-    assert.deepEqual([...(yield* family(id("missing")))], []);
+      store.getShellSnapshot({ location: "active", familyOf: threadId });
+    const rootFamily = yield* family(id("root"));
+    assert.equal(rootFamily.familySubjectStatus, "active");
+    assert.sameMembers(
+      rootFamily.threads.map((thread) => thread.id),
+      [id("root"), id("child"), id("grandchild")],
+    );
+    assert.sameMembers(
+      (yield* family(id("grandchild"))).threads.map((thread) => thread.id),
+      [id("root"), id("child"), id("grandchild")],
+    );
+    assert.equal((yield* family(id("archived-child"))).familySubjectStatus, "archived");
+    const missing = yield* family(id("missing"));
+    assert.equal(missing.familySubjectStatus, "missing");
+    assert.deepEqual(missing.threads, []);
 
     // Includes another root's idle child on the same path, which a shell may leave out, under any
     // spelling of that path. POSIX paths keep their case.
@@ -3492,7 +3499,59 @@ it.effect("SQL shells read a subagent family and a worktree's threads", () =>
       occurredAt: now,
       payload: { ...payloadOf({ name: "root", worktreePath }), deletedAt: now },
     });
-    assert.sameMembers([...(yield* family(id("root")))], [id("child"), id("grandchild")]);
+    const deleted = yield* family(id("root"));
+    assert.equal(deleted.familySubjectStatus, "deleted");
+    assert.sameMembers(
+      deleted.threads.map((thread) => thread.id),
+      [id("child"), id("grandchild")],
+    );
+
+    const launcher = id("other");
+    for (const kind of ["stamped", "legacy", "later-message"] as const) {
+      const threadId = id(kind);
+      yield* store.apply({
+        id: EventId.make(`event:launch:${kind}`),
+        type: "thread.created",
+        threadId,
+        occurredAt: now,
+        payload: {
+          ...payloadOf({ name: kind }),
+          createdBy: "agent",
+          creationSource: "mcp",
+          ...(kind === "stamped" ? { launchedByThreadId: launcher } : {}),
+        },
+      });
+      if (kind !== "stamped") {
+        yield* store.apply({
+          id: EventId.make(`event:launch-message:${kind}`),
+          type: "message.updated",
+          threadId,
+          occurredAt: now,
+          payload: {
+            id: MessageId.make(kind === "legacy" ? threadId : "message:later"),
+            threadId,
+            runId: null,
+            nodeId: null,
+            role: "user",
+            text: "Check the result",
+            attachments: [],
+            streaming: false,
+            createdBy: "agent",
+            creationSource: "mcp",
+            senderThreadId: launcher,
+            createdAt: now,
+            updatedAt: now,
+          },
+        });
+      }
+      const expected = kind === "later-message" ? undefined : launcher;
+      assert.equal((yield* store.getThreadShell(threadId))?.launchedByThreadId, expected);
+      assert.equal(
+        (yield* store.listActiveShellIndex()).find((entry) => entry.id === threadId)
+          ?.launchedByThreadId,
+        expected,
+      );
+    }
   }).pipe(Effect.provide(layerTest)),
 );
 
@@ -3973,6 +4032,70 @@ it.effect("lists only active subagent IDs without loading shell data", () =>
       [...(yield* store.listActiveSubagentThreadIds())],
       [ThreadId.make("active-subagent")],
     );
+  }).pipe(Effect.provide(layerTest)),
+);
+
+it.effect("sums each project thread's reported token use, leaving other projects out", () =>
+  Effect.gen(function* () {
+    const store = yield* ProjectionStore.ProjectionStoreV2;
+    const sql = yield* SqlClient.SqlClient;
+    const createdAt = "2026-01-05T00:00:00.000Z";
+    for (const [id, project, archivedAt] of [
+      ["coordinator", "project:usage", null],
+      ["worker", "project:usage", createdAt],
+      ["elsewhere", "project:other", null],
+    ] as const) {
+      yield* sql`
+        INSERT INTO orchestration_v2_projection_threads (
+          thread_id, project_id, title, default_provider, runtime_mode, interaction_mode,
+          created_at, updated_at, archived_at, deleted_at, payload_json
+        ) VALUES (
+          ${id}, ${project}, ${id}, 'codex', 'full-access', 'default',
+          ${createdAt}, ${createdAt}, ${archivedAt}, NULL, '{}'
+        )
+      `;
+    }
+    const turns = [
+      ["coordinator", { inputTokens: 100, outputTokens: 10 }],
+      [
+        "coordinator",
+        { inputTokens: 50, outputTokens: 5, otherUsage: { inputTokens: 7, outputTokens: 3 } },
+      ],
+      // A local command's counters describe its result, not model work.
+      ["coordinator", { inputTokens: 999, outputTokens: 999, localCommand: true }],
+      ["worker", { inputTokens: 1000, outputTokens: 400 }],
+      ["elsewhere", { inputTokens: 5, outputTokens: 5 }],
+    ] as const;
+    for (const [index, [threadId, usage]] of turns.entries()) {
+      yield* sql`
+        INSERT INTO orchestration_v2_projection_provider_turns (
+          provider_turn_id, thread_id, provider_thread_id, node_id, ordinal, status, payload_json
+        ) VALUES (
+          ${`turn:${index}`}, ${threadId}, ${`provider:${threadId}`}, 'node', ${index}, 'completed',
+          ${JSON.stringify({ turnTokenUsage: { usageScope: "main_agent", hasSubagents: false, usageStatus: "complete", ...usage } })}
+        )
+      `;
+    }
+
+    const usage = yield* store.getProjectUsage(ProjectId.make("project:usage"));
+    assert.deepEqual(usage.threads, [
+      {
+        threadId: ThreadId.make("worker"),
+        title: "worker",
+        archived: true,
+        turns: 1,
+        inputTokens: 1000,
+        outputTokens: 400,
+      },
+      {
+        threadId: ThreadId.make("coordinator"),
+        title: "coordinator",
+        archived: false,
+        turns: 2,
+        inputTokens: 157,
+        outputTokens: 18,
+      },
+    ]);
   }).pipe(Effect.provide(layerTest)),
 );
 
@@ -9200,6 +9323,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         if (lastErrorClass === "usage_limit") {
           assert.deepEqual(candidate, {
             id: sqlShell.id,
+            projectId: sqlShell.projectId,
             status: sqlShell.status,
             lastErrorClass: sqlShell.lastErrorClass,
             usageLimitResetAt: sqlShell.usageLimitResetAt,

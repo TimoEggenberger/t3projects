@@ -17,7 +17,10 @@ import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { OrchestratorRuntimeModeAboveCeilingError } from "../../../orchestration-v2/Orchestrator.ts";
+import {
+  OrchestratorProjectPausedError,
+  OrchestratorRuntimeModeAboveCeilingError,
+} from "../../../orchestration-v2/Orchestrator.ts";
 import { outputRequestProblem } from "../../../orchestration-v2/runOutput.ts";
 import * as ThreadLaunch from "../../../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
@@ -51,6 +54,7 @@ import { newCommandId, readCaller, resolveProjectId, unavailable } from "../../t
 import { ProjectToolkit } from "./tools.ts";
 
 const isAboveCeilingError = Schema.is(OrchestratorRuntimeModeAboveCeilingError);
+const isProjectPausedError = Schema.is(OrchestratorProjectPausedError);
 
 function projectFailure(error: Project.ProjectServiceError) {
   if (error._tag === "ProjectOperationError") return unavailable();
@@ -213,6 +217,28 @@ const withSavedProjectSettings = Effect.gen(function* () {
           ? resolved.settings.defaultModelSelection
           : null,
       scripts: resolveProjectScripts(settings, project),
+    };
+  };
+});
+
+// Instructions and memory run to 16k characters each, so only a single-project read carries them.
+const withProjectText = Effect.gen(function* () {
+  const settings = yield* ServerSettings.ServerSettingsService.pipe(
+    Effect.flatMap((service) => service.getSettings),
+    Effect.mapError(unavailable),
+  );
+  const saved = yield* withSavedProjectSettings;
+  return (project: ProjectRecord) => {
+    const { projectGoal, projectInstructions, projectMemory } = resolveProjectSettings(
+      settings,
+      project.id,
+      project,
+    ).settings;
+    return {
+      ...saved(project),
+      goal: projectGoal,
+      instructions: projectInstructions,
+      memory: projectMemory,
     };
   };
 });
@@ -497,6 +523,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
               }),
           createdBy: "agent",
           creationSource: "mcp",
+          ...(caller === undefined ? {} : { launchedByThreadId: caller.id }),
           ...(linkOrigin === undefined ? {} : { linkOrigin }),
           // Kept only alongside linkOrigin: thread.create drops it otherwise.
           ...(input.delegatedFrom === undefined ? {} : { delegatedFrom: input.delegatedFrom }),
@@ -518,8 +545,11 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
                 message: error.message,
               });
             }
-            // The administrator's ceiling refuses the mode; say so rather than "unavailable".
-            if (error._tag === "ThreadLaunchError" && isAboveCeilingError(error.cause)) {
+            // The administrator's ceiling or a paused project refuses the launch; say so rather than "unavailable".
+            if (
+              error._tag === "ThreadLaunchError" &&
+              (isAboveCeilingError(error.cause) || isProjectPausedError(error.cause))
+            ) {
               return new OrchestratorMcpFailure({
                 code: "invalid_request",
                 message: error.cause.message,
@@ -561,7 +591,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           code: "invalid_request",
           message: "The project was not found.",
         });
-      return (yield* withSavedProjectSettings)(result.value);
+      return (yield* withProjectText)(result.value);
     }),
   ),
   t3_project_create: McpToolAccess.writesEnvironment(

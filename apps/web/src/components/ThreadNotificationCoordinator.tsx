@@ -6,6 +6,7 @@ import {
   presentThreadShell,
 } from "@t3tools/client-runtime/state/models";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
+import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { AnyRouter } from "@tanstack/react-router";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
 import type { EnvironmentId, OrchestrationV2ThreadShell, ThreadId } from "@t3tools/contracts";
@@ -142,7 +143,13 @@ export function startThreadNotifications(
         .has(threadKey({ environmentId, threadId: thread.id }))
     )
       return;
-    const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
+    const projectKey = scopedProjectKey(scopeProjectRef(environmentId, thread.projectId));
+    const canNotify = (settings: ClientSettings) =>
+      !settings.mutedNotificationProjects[projectKey] &&
+      (kind !== "completion" || !settings.quietCompletionProjects[projectKey]);
+    const settings = getClientSettings();
+    if (!canNotify(settings)) return;
+    const { notificationMode: mode, inAppNotificationsEnabled } = settings;
     const active = activeThread();
     const title =
       kind === "completion"
@@ -157,9 +164,10 @@ export function startThreadNotifications(
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
-      void playNotificationSound(kind, () =>
-        hasNotificationSound(getClientSettings().notificationMode),
-      );
+      void playNotificationSound(kind, () => {
+        const current = getClientSettings();
+        return hasNotificationSound(current.notificationMode) && canNotify(current);
+      });
     }
     if (
       inAppNotificationsEnabled &&

@@ -27,6 +27,7 @@ import {
   useNativeLayoutMetrics,
 } from "../../../native/native-layout-metrics";
 import { HomeRouteScreen } from "../../home/HomeRouteScreen";
+import { ProjectsScreen } from "../../projects/ProjectsScreen";
 import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import { useAdaptiveWorkspaceLayout } from "../AdaptiveWorkspaceLayout";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
@@ -74,7 +75,10 @@ function WorkspaceRootTitle(props: {
             <SharedSlotTitle tab={state.selectedTab} />
           ) : (
             <CompactBrandTitle
-              accessibilityLabel={gt("{product}, {title}", { product: "T3 Code", title: tabTitle })}
+              accessibilityLabel={gt("{product}, {title}", {
+                product: "T3Projects",
+                title: tabTitle,
+              })}
               fit
             />
           )
@@ -180,6 +184,8 @@ function WorkspaceRootContent() {
             <WorkspaceSettingsList />
           ) : enabled.length === 0 ? (
             <WorkspaceNoTabs />
+          ) : state.selectedTab === "projects" ? (
+            <ProjectsScreen />
           ) : state.selectedTab === "threads" ? (
             <HomeRouteScreen />
           ) : state.selectedTab === "pullRequests" ? (

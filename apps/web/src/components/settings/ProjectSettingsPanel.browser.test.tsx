@@ -118,6 +118,13 @@ vi.mock(import("../ui/toast"), async (original) => {
   return { ...actual, toastManager: { ...actual.toastManager, add: state.toast } };
 });
 // These sections have separate data sources and their own tests.
+vi.mock(import("./ProjectCoordinatorSettings"), async (original) => ({
+  ...(await original()),
+  ProjectAdvancedSettings: (() => null) as never,
+  ProjectCoordinatorSettings: (() => null) as never,
+  ProjectMemorySettings: (() => null) as never,
+  ProjectUsageSettings: (() => null) as never,
+}));
 vi.mock(import("./ProjectDefaultsSettings"), async (original) => ({
   ...(await original()),
   ProjectDefaultsSettings: (() => null) as never,

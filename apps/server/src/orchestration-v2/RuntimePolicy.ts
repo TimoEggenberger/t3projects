@@ -13,6 +13,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -142,7 +143,8 @@ export const layerFromProjectStore: Layer.Layer<
     const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
     const providerInstances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     // The same ceiling the orchestrator enforces, fixed for the server's life.
-    const { managedPolicy } = yield* ServerSettings.ServerSettingsService;
+    const serverSettings = yield* ServerSettings.ServerSettingsService;
+    const { managedPolicy } = serverSettings;
     const maxRuntimeMode = managedPolicy?.limits?.maxRuntimeMode;
     return RuntimePolicyV2.of({
       resolve: Effect.fn("RuntimePolicyV2.resolve")(function* (input) {
@@ -190,12 +192,30 @@ export const layerFromProjectStore: Layer.Layer<
               ),
             ),
           );
+        const project = yield* serverSettings.getSettings.pipe(
+          Effect.map((settings) => {
+            const { projectGoal, projectInstructions, projectMemory } = resolveProjectSettings(
+              settings,
+              input.thread.projectId,
+            ).settings;
+            return projectGoal === "" && projectInstructions === "" && projectMemory === ""
+              ? undefined
+              : { goal: projectGoal, instructions: projectInstructions, memory: projectMemory };
+          }),
+          // The turn can run without them, as it runs without its tracked folders.
+          Effect.catch((cause) =>
+            Effect.logWarning("Could not read the project's instructions.", cause).pipe(
+              Effect.as(undefined),
+            ),
+          ),
+        );
         return ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
           runtimeMode: providerRuntimeMode(input.thread.runtimeMode, supportedRuntimeModes),
           interactionMode: input.thread.interactionMode,
           cwd,
           ...(maxRuntimeMode === undefined ? {} : { maxRuntimeMode }),
           ...(workspace === undefined || workspace.folders.length === 0 ? {} : { workspace }),
+          ...(project === undefined ? {} : { project }),
         });
       }),
     });

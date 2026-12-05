@@ -285,6 +285,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
           gt("Projects"),
           selectedProjectKey !== null ? { value: projectLabel } : undefined,
         ),
+        page("SettingsProjectCoordinator", "text.bubble", gt("Coordinator")),
         serverPage(
           "SettingsEnvironmentSourceControl",
           "arrow.triangle.branch",

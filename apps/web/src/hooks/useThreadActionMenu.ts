@@ -11,6 +11,7 @@ import {
 import { canSnooze, effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
   AuthOrchestrationOperateScope,
+  isProjectCoordinator,
   type ScopedThreadRef,
   type ThreadId,
   type ContextMenuSource,
@@ -125,9 +126,12 @@ export function useThreadActionMenu(input: {
     if (!thread) return null;
     const now = new Date();
     const configLoaded = readEnvironmentServerConfigLoaded(threadRef.environmentId);
+    const coordinator = isProjectCoordinator(thread.projectId, thread.id);
+    const isSettled = configLoaded && thread.settledOverride === "settled";
     const supports = {
-      settlement: configLoaded,
-      autoSettleOptOut: readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
+      settlement: configLoaded && (!coordinator || isSettled),
+      autoSettleOptOut:
+        !coordinator && readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
       snooze: configLoaded,
       pinning: configLoaded,
       titleRegeneration: configLoaded,
@@ -142,7 +146,7 @@ export function useThreadActionMenu(input: {
       branch: thread.branch ?? null,
       projectFilter: null,
       isPinned: thread.pinnedAt != null,
-      isSettled: supports.settlement && thread.settledOverride === "settled",
+      isSettled,
       autoSettleEnabled: thread.autoSettleDisabledAt == null,
       isSnoozed: supports.snooze && effectiveSnoozed(thread, { now: now.toISOString() }),
       canSnoozeNow: canSnooze(thread, { now: now.toISOString() }),

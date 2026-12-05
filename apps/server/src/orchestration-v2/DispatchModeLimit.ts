@@ -1,6 +1,7 @@
 import {
   isRuntimeModeAbove,
   type OrchestrationV2DomainEvent,
+  type ProjectId,
   type ProviderInteractionMode,
   type RuntimeMode,
   type ThreadId,
@@ -106,6 +107,21 @@ export const threadsStartingWork = (
       !created.has(event.threadId)
     ) {
       starting.add(event.threadId);
+    }
+  }
+  return starting;
+};
+
+/** Threads a planned run belongs to, with the project of each one created in the same plan. */
+export const threadsStartingRuns = (
+  events: ReadonlyArray<OrchestrationV2DomainEvent>,
+): ReadonlyMap<ThreadId, ProjectId | undefined> => {
+  const createdIn = new Map<ThreadId, ProjectId>();
+  const starting = new Map<ThreadId, ProjectId | undefined>();
+  for (const event of events) {
+    if (event.type === "thread.created") createdIn.set(event.threadId, event.payload.projectId);
+    else if (event.type === "run.created" || event.type === "run-attempt.created") {
+      starting.set(event.threadId, createdIn.get(event.threadId));
     }
   }
   return starting;

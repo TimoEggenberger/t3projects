@@ -7,7 +7,13 @@ test(
   WEB,
   async ({ t3, app, screen, browser }) => {
     const workspace = await t3.project("demo", { "next/README.md": "" });
-    await t3.open();
+    const thread = await t3.thread({
+      project: workspace,
+      title: "Current work",
+      messages: ["Start"],
+    });
+    await t3.open(thread);
+    await screen.getByRole("button", "New thread in demo", { exact: true }).tap();
 
     const composer = screen.getByRole("textbox");
     await composer.fill("Plan the next project");

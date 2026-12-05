@@ -12,6 +12,7 @@ import {
   type OrchestrationV2RunAttempt,
   PlanId,
   ProjectId,
+  projectCoordinatorId,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
@@ -2571,6 +2572,48 @@ it.effect("replays a thread.create receipt without changing the thread", () =>
     assert.deepEqual(replayed, { ...original, replayed: true });
     assert.deepEqual(yield* projections.getThread(threadId), before);
     assert.equal(yield* orchestrator.getThreadEventSequence(threadId), original.sequence);
+  }).pipe(Effect.provide(layerTest)),
+);
+
+it.effect("rejects settlement for a project coordinator", () =>
+  Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const projectId = ProjectId.make("project:coordinator");
+    const threadId = projectCoordinatorId(projectId, 1);
+    const now = yield* DateTime.now;
+    yield* orchestrator.dispatch({
+      type: "thread.create",
+      commandId: CommandId.make("create-coordinator"),
+      threadId,
+      projectId,
+      title: "Coordinator",
+      modelSelection,
+      runtimeMode: "full-access",
+      interactionMode: "default",
+      branch: null,
+      worktreePath: null,
+      createdBy: "user",
+      creationSource: "web",
+    });
+
+    for (const command of [
+      { type: "thread.settle" },
+      { type: "thread.auto-settle", snapshotAt: now },
+      { type: "thread.auto-settle.set", enabled: true },
+    ] as const) {
+      const error = yield* Effect.flip(
+        orchestrator.dispatch({
+          ...command,
+          commandId: CommandId.make(`coordinator:${command.type}`),
+          threadId,
+        }),
+      );
+      assert.deepInclude(error, {
+        _tag: "OrchestratorDispatchError",
+        cause: "Project coordinator threads stay active.",
+      });
+    }
+    assert.deepInclude(yield* orchestrator.getThreadShell(threadId), { settledOverride: null });
   }).pipe(Effect.provide(layerTest)),
 );
 

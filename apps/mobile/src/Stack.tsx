@@ -87,6 +87,10 @@ import { AddProjectNewRoute } from "./features/projects/AddProjectNewRoute";
 import { AddProjectRepositoryRoute } from "./features/projects/AddProjectRepositoryRoute";
 import { AddProjectSourceRoute } from "./features/projects/AddProjectSourceRoute";
 import {
+  ProjectSetupRouteScreen,
+  ProjectWorkersRouteScreen,
+} from "./features/projects/ProjectRouteScreens";
+import {
   NewTaskBranchPickerRouteScreen,
   NewTaskEnvironmentPickerRouteScreen,
   NewTaskRepositoriesPickerRouteScreen,
@@ -139,6 +143,7 @@ import {
 } from "./features/settings/SettingsOpenSourceLicensesRouteScreen";
 import { SettingsProjectGroupingRouteScreen } from "./features/settings/SettingsProjectGroupingRouteScreen";
 import { SettingsProjectOverviewRouteScreen } from "./features/settings/SettingsProjectOverviewRouteScreen";
+import { SettingsProjectCoordinatorRouteScreen } from "./features/settings/SettingsProjectCoordinatorRouteScreen";
 import { UsageLimitAccountScreen } from "./features/usage/UsageLimitsPooled";
 import { UsageRouteScreen } from "./features/usage/UsageRouteScreen";
 import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScreen";
@@ -194,6 +199,7 @@ const ROUTE_TITLES: Readonly<Record<string, string>> = {
   SettingsOrganization: msg("General"),
   SettingsLanguage: msg("Language"),
   SettingsProjectOverview: msg("Projects"),
+  SettingsProjectCoordinator: msg("Coordinator"),
   SettingsKeyboard: msg("Keyboard"),
   SettingsVoice: msg("Voice"),
   SettingsFollowUp: msg("Chat", { $context: "noun, settings page title" }),
@@ -214,6 +220,10 @@ const ROUTE_TITLES: Readonly<Record<string, string>> = {
   NewTaskBranch: msg("Branch"),
   NewTaskRepositories: msg("Repositories"),
   AddProject: msg("Add project"),
+  ProjectSetup: msg("Project"),
+  ProjectWorkers: msg("Workers", {
+    $context: "sheet title, threads a project coordinator started",
+  }),
   ThreadFiles: msg("Files"),
   WorkflowRun: msg("Run", { $context: "noun, page title for one workflow run" }),
   SettingsLegal: msg("Legal"),
@@ -356,6 +366,11 @@ const SETTINGS_SCREENS = {
   SettingsProjectOverview: createNativeStackScreen({
     screen: SettingsProjectOverviewRouteScreen,
     linking: "settings/project",
+    options: settingsPage(),
+  }),
+  SettingsProjectCoordinator: createNativeStackScreen({
+    screen: SettingsProjectCoordinatorRouteScreen,
+    linking: "settings/project-coordinator",
     options: settingsPage(),
   }),
   SettingsKeyboard: createNativeStackScreen({
@@ -671,6 +686,14 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: NewTaskRouteScreen,
       linking: { path: "new", alias: ["new/project"] },
       options: pageRoute(),
+    }),
+    ProjectSetup: createNativeStackScreen({
+      screen: ProjectSetupRouteScreen,
+      options: pageRoute(),
+    }),
+    ProjectWorkers: createNativeStackScreen({
+      screen: ProjectWorkersRouteScreen,
+      options: sheetRoute({ detent: 0.75, androidMaxDetent: 0.95 }),
     }),
     NewTaskEnvironment: createNativeStackScreen({
       linking: "new/draft/environment",

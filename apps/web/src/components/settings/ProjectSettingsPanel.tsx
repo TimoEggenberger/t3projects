@@ -52,6 +52,12 @@ import {
   ProjectFaviconPickerDialog,
 } from "./ProjectFaviconPickerDialog";
 import { ProjectActionsSettings } from "./ProjectActionsSettings";
+import {
+  ProjectAdvancedSettings,
+  ProjectCoordinatorSettings,
+  ProjectMemorySettings,
+  ProjectUsageSettings,
+} from "./ProjectCoordinatorSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
 import { ProjectWorktreeLayoutSettings } from "./ProjectWorktreeLayoutSettings";
@@ -691,11 +697,15 @@ function ProjectDetail({
             </>
           ) : null}
         </SettingsSection>
+        <ProjectCoordinatorSettings />
         <ProjectDefaultsSettings category="project" />
+        <ProjectMemorySettings />
         <ProjectActionsSettings />
         <ProjectRepositoriesSettings members={group.memberProjects} />
         <ProjectWorktreeLayoutSettings members={group.memberProjects} />
         {checkoutChoices}
+        <ProjectUsageSettings />
+        <ProjectAdvancedSettings />
         <SettingsSection title={gt("Danger")}>
           <SettingsRow
             title={

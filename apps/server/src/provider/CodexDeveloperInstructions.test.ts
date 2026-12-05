@@ -5,6 +5,7 @@ import { describe, it } from "vite-plus/test";
 
 import {
   buildCodexAdditionalContext,
+  buildCodexProjectContext,
   CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES,
 } from "./CodexDeveloperInstructions.ts";
 
@@ -82,3 +83,30 @@ describe("Codex device context", () => {
 function runtimeInstructions(runtime: Parameters<typeof buildCodexAdditionalContext>[0]) {
   return buildCodexAdditionalContext(runtime).t3_code_runtime!.value;
 }
+
+describe("buildCodexProjectContext", () => {
+  it("sends long project text in entries under the cap, with memory as quoted input", () => {
+    const context = buildCodexProjectContext({
+      project: {
+        goal: "Ship billing v2",
+        instructions: "Rule.\n".repeat(3_000),
+        memory: "Note.",
+      },
+    });
+
+    const entries = Object.values(context ?? {});
+    NodeAssert.ok(entries.length > 1);
+    for (const entry of entries) {
+      NodeAssert.ok(
+        Buffer.byteLength(entry.value, "utf8") <= CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES,
+      );
+    }
+    NodeAssert.equal(entries.at(-1)?.kind, "untrusted");
+    NodeAssert.ok(entries.at(-1)?.value.includes("Note."));
+    NodeAssert.ok(entries.slice(0, -1).every((entry) => entry.kind === "application"));
+  });
+
+  it("sends nothing when the project sets nothing", () => {
+    NodeAssert.equal(buildCodexProjectContext({}), undefined);
+  });
+});

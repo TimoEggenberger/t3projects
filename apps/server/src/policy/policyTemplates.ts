@@ -305,7 +305,7 @@ export function windowsAdml(): string {
   }
   return `<?xml version="1.0" encoding="utf-8"?>
 <policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
-  <displayName>T3 Code</displayName>
+  <displayName>T3Projects</displayName>
   <description>Policies for T3 Code</description>
   <resources>
     <stringTable>
@@ -371,7 +371,7 @@ export function macosProfile(
   const profile = {
     PayloadContent: [
       {
-        PayloadDisplayName: "T3 Code policy",
+        PayloadDisplayName: "T3Projects policy",
         PayloadIdentifier: `com.t3tools.t3code.policy.${uuids.payload}`,
         PayloadType: "com.t3tools.t3code",
         PayloadUUID: uuids.payload,
@@ -380,7 +380,7 @@ export function macosProfile(
       },
     ],
     PayloadDescription: "Configures T3 Code for every user on this Mac.",
-    PayloadDisplayName: `T3 Code policy for ${document.organization}`,
+    PayloadDisplayName: `T3Projects policy for ${document.organization}`,
     PayloadIdentifier: `com.t3tools.t3code.policy`,
     PayloadOrganization: document.organization,
     PayloadScope: "System",

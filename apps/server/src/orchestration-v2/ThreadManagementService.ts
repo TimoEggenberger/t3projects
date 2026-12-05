@@ -15,6 +15,7 @@ import {
   isDelegatedAppThread,
   isListedThreadLineage,
   isOrchestrationV2WorkActive,
+  isProjectCoordinator,
   MessageId,
   OrchestrationV2StopWorkflowError,
   type OrchestrationV2StopWorkflowInput,
@@ -96,6 +97,7 @@ export function withCreationProvenance(
       const {
         linkOrigin: _linkOrigin,
         delegatedFrom: _delegatedFrom,
+        launchedByThreadId: _launchedByThreadId,
         initialMessage: _initialMessage,
         workflowRun: _workflowRun,
         ...rest
@@ -484,6 +486,7 @@ export interface ThreadManagementServiceShape {
   readonly listAppOwnedChildThreadIds: Orchestrator.OrchestratorV2["Service"]["listAppOwnedChildThreadIds"];
   readonly getThreadLinkMetadata: Orchestrator.OrchestratorV2["Service"]["getThreadLinkMetadata"];
   readonly getThreadTitles: Orchestrator.OrchestratorV2["Service"]["getThreadTitles"];
+  readonly getProjectUsage: Orchestrator.OrchestratorV2["Service"]["getProjectUsage"];
   /** Omit `projectId` to list every project's threads. Side chats are never listed. */
   readonly listProjectThreads: (input: {
     readonly projectId?: ProjectId | undefined;
@@ -1374,7 +1377,11 @@ const make = Effect.gen(function* () {
     "orchestrationV2.threadManagement.settleThread",
   )(function* (input) {
     const shell = input.byOwnAgent ? yield* orchestrator.getThreadShell(input.threadId) : null;
-    if (shell != null && shell.activeRunId !== null) {
+    if (
+      shell != null &&
+      shell.activeRunId !== null &&
+      !isProjectCoordinator(shell.projectId, shell.id)
+    ) {
       yield* settleAfterRun({
         projectId: shell.projectId,
         threadId: shell.id,
@@ -2000,6 +2007,7 @@ const make = Effect.gen(function* () {
       },
     ),
     getThreadTitles: orchestrator.getThreadTitles,
+    getProjectUsage: orchestrator.getProjectUsage,
     getThreadLinkMetadata: orchestrator.getThreadLinkMetadata,
     listProjectThreads,
     sendToThread,

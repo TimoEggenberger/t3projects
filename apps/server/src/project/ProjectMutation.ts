@@ -54,6 +54,10 @@ export const projectMutationOperation = Effect.fn("projectMutationOperation")(fu
           : { untrackFolders: mutation.untrackFolders }),
         ...(mutation.pinned === undefined ? {} : { pinned: mutation.pinned }),
         ...(mutation.archived === undefined ? {} : { archived: mutation.archived }),
+        ...(mutation.goal === undefined ? {} : { goal: mutation.goal }),
+        ...(mutation.instructions === undefined ? {} : { instructions: mutation.instructions }),
+        ...(mutation.memory === undefined ? {} : { memory: mutation.memory }),
+        ...(mutation.paused === undefined ? {} : { paused: mutation.paused }),
       });
 
     case "project.delete":

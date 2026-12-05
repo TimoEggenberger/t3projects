@@ -99,9 +99,10 @@ const layerWorkspaceFoldersTest = Layer.mock(WorkspaceFolders.WorkspaceFolders)(
 const layerWithPolicy = (
   policy?: ManagedPolicySummary,
   layerWorkspaceFolders: Layer.Layer<WorkspaceFolders.WorkspaceFolders> = layerWorkspaceFoldersTest,
+  settings: Parameters<typeof ServerSettings.layerTest>[0] = {},
 ) =>
   RuntimePolicy.layerFromProjectStore.pipe(
-    Layer.provide(ServerSettings.layerTest({}, policy)),
+    Layer.provide(ServerSettings.layerTest(settings, policy)),
     Layer.provide(layerWorkspaceFolders),
     Layer.provide(
       Layer.succeed(ProviderInstanceRegistry.ProviderInstanceRegistry, {
@@ -216,6 +217,33 @@ it.layer(layerTest)("RuntimePolicyV2", (it) => {
 
       assert.deepEqual((yield* resolve(null)).workspace, trackedWorkspace);
       assert.notProperty(yield* resolve("/work"), "workspace");
+      // A project that sets no instructions adds nothing to the policy.
+      assert.notProperty(yield* resolve(null), "project");
+    }),
+  );
+});
+
+const layerProjectContext = layerWithPolicy(undefined, layerWorkspaceFoldersTest, {
+  projectSettingsOverrides: {
+    [projectId]: { projectGoal: "Ship billing v2", projectMemory: "Staging resets nightly." },
+  },
+});
+
+it.layer(layerProjectContext)("RuntimePolicyV2 with project instructions", (it) => {
+  it.effect("carries the thread's project goal, instructions and memory to the provider", () =>
+    Effect.gen(function* () {
+      const policy = yield* RuntimePolicy.RuntimePolicyV2;
+      const now = yield* DateTime.now;
+      const resolved = yield* policy.resolve({
+        thread: makeThread({ now, worktreePath: "/work" }),
+        modelSelection,
+      });
+
+      assert.deepEqual(resolved.project, {
+        goal: "Ship billing v2",
+        instructions: "",
+        memory: "Staging resets nightly.",
+      });
     }),
   );
 });

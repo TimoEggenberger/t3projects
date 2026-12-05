@@ -51,6 +51,16 @@ export function hasProjectSettingsOverrides(
   return false;
 }
 
+/** A cheap check before resolving each thread's project: is any project paused at all? */
+export function hasPausedProject(
+  settings: Pick<ServerSettings, "projectPaused" | "projectSettingsOverrides">,
+): boolean {
+  return (
+    settings.projectPaused ||
+    Object.values(settings.projectSettingsOverrides).some((entry) => entry?.projectPaused === true)
+  );
+}
+
 /** Legacy aggregate fields apply only until folded into overrides, so stale values cannot undo later resets. */
 export interface LegacyProjectSettingsFields {
   readonly defaultModelSelection?: ModelSelection | null | undefined;

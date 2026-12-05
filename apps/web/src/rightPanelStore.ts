@@ -29,6 +29,7 @@ const RIGHT_PANEL_KINDS = [
   "terminal",
   "pull-request",
   "pull-requests",
+  "project-threads",
   "issue",
   "thread",
   "linked-thread",
@@ -88,6 +89,7 @@ export type RightPanelSurface =
       detailTab?: PullRequestDetailTab;
     }
   | { id: "pull-requests"; kind: "pull-requests" }
+  | { id: "project-threads"; kind: "project-threads" }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -174,6 +176,7 @@ interface RightPanelStoreState {
   closeRevisionByThreadKey: Record<string, number>;
   getUserActionRevision: (ref: ScopedThreadRef) => number;
   markUserAction: (ref: ScopedThreadRef) => number;
+  initializeProjectThreads: (ref: ScopedThreadRef) => void;
   /** Refused if the user chose a panel after expectedUserActionRevision was read. */
   openProactive: (
     ref: ScopedThreadRef,
@@ -299,6 +302,8 @@ const singletonSurface = (
       return { id: "files", kind };
     case "pull-requests":
       return { id: "pull-requests", kind };
+    case "project-threads":
+      return { id: "project-threads", kind };
     case "device":
       return { id: "device", kind };
   }
@@ -803,6 +808,20 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
           },
         }));
         return revision;
+      },
+      initializeProjectThreads: (ref) => {
+        const threadKey = scopedThreadKey(ref);
+        const current = selectThreadRightPanelState(get().byThreadKey, ref);
+        if (current.surfaces.some((surface) => surface.kind === "project-threads")) return;
+        const overview = singletonSurface("project-threads");
+        set((state) =>
+          automaticUpdate(state, threadKey, (panel) => ({
+            ...panel,
+            isOpen: panel.isOpen || panel.surfaces.length === 0,
+            surfaces: [overview, ...panel.surfaces],
+            activeSurfaceId: panel.activeSurfaceId ?? overview.id,
+          })),
+        );
       },
       openProactive: (ref, request, expectedUserActionRevision, activateExisting = false) => {
         let opened = false;

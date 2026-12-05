@@ -17,6 +17,15 @@ import {
   type UnknownUnionMember,
 } from "./baseSchemas.ts";
 
+export const PROJECT_GOAL_MAX_LENGTH = 500;
+export const PROJECT_INSTRUCTIONS_MAX_LENGTH = 16_000;
+export const PROJECT_MEMORY_MAX_LENGTH = 16_000;
+export const ProjectGoal = TrimmedString.check(Schema.isMaxLength(PROJECT_GOAL_MAX_LENGTH));
+export const ProjectInstructions = TrimmedString.check(
+  Schema.isMaxLength(PROJECT_INSTRUCTIONS_MAX_LENGTH),
+);
+export const ProjectMemory = TrimmedString.check(Schema.isMaxLength(PROJECT_MEMORY_MAX_LENGTH));
+
 const PROJECT_SEARCH_ENTRIES_MAX_LIMIT = 200;
 const PROJECT_SEARCH_CONTENTS_MAX_LIMIT = 500;
 export const PROJECT_SEARCH_CONTENTS_QUERY_MAX_LENGTH = 256;
@@ -192,6 +201,10 @@ export const Project = Schema.Struct({
   scripts: Schema.Array(ProjectScript),
   // Absent from older servers; that means a single-folder project.
   trackedFolders: Schema.optional(ProjectTrackedFolders),
+  // Held in Settings; only agent reads fill these in.
+  goal: Schema.optionalKey(ProjectGoal),
+  instructions: Schema.optionalKey(ProjectInstructions),
+  memory: Schema.optionalKey(ProjectMemory),
   pinnedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   archivedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   createdAt: IsoDateTime,
@@ -234,6 +247,23 @@ export const ProjectUpdatePayload = Schema.Struct({
   archived: Schema.optional(
     Schema.Boolean.annotate({
       description: "Threads and files are kept.",
+    }),
+  ),
+  goal: Schema.optionalKey(ProjectGoal.annotate({ description: "One-line project goal." })),
+  instructions: Schema.optionalKey(
+    ProjectInstructions.annotate({
+      description: "Standing rules every new thread in the project gets. Replaces the whole text.",
+    }),
+  ),
+  memory: Schema.optionalKey(
+    ProjectMemory.annotate({
+      description:
+        "Notes later threads in the project get: decisions, requirements, pitfalls. Replaces the whole text, so keep what still applies.",
+    }),
+  ),
+  paused: Schema.optionalKey(
+    Schema.Boolean.annotate({
+      description: "Stops the project's running threads and refuses new work until false.",
     }),
   ),
 });

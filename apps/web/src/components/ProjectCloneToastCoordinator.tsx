@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import {
   type AtomCommandResult,
@@ -17,7 +17,6 @@ import { useEffect, useRef } from "react";
 import { msg } from "gt-react";
 
 import { m } from "../i18n/messages";
-import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useRemoveClonedProject } from "../hooks/useRemoveClonedProject";
 import { useEnvironments } from "../state/environments";
 import {
@@ -74,7 +73,7 @@ async function runCloneAction(
 function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentId }) {
   const clones = useEnvironmentProjectClones(environmentId);
   const toastHolds = useProjectCloneToastHolds();
-  const handleNewThread = useNewThreadHandler();
+  const navigate = useNavigate();
   const { draftId: routeDraftId } = useParams({ strict: false });
   const cancelClone = useAtomCommand(sourceControlEnvironment.cancelProjectClone, {
     reportFailure: false,
@@ -92,7 +91,10 @@ function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentI
   };
 
   const openProject = (projectId: ProjectId) => {
-    void handleNewThread(scopeProjectRef(environmentId, projectId));
+    void navigate({
+      to: "/",
+      search: { project: scopedProjectKey(scopeProjectRef(environmentId, projectId)) },
+    });
   };
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- opens, updates and closes imperative toastManager toasts to match the current project clones

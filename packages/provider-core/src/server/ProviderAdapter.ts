@@ -62,6 +62,14 @@ export const ProviderAdapterV2RuntimeWorkspace = Schema.Struct({
 });
 export type ProviderAdapterV2RuntimeWorkspace = typeof ProviderAdapterV2RuntimeWorkspace.Type;
 
+/** The thread's project context from Settings. Absent when the project sets none. */
+export const ProviderAdapterV2RuntimeProject = Schema.Struct({
+  goal: Schema.String,
+  instructions: Schema.String,
+  memory: Schema.String,
+});
+export type ProviderAdapterV2RuntimeProject = typeof ProviderAdapterV2RuntimeProject.Type;
+
 export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
@@ -74,6 +82,7 @@ export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
    */
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterV2RuntimeWorkspace),
+  project: Schema.optional(ProviderAdapterV2RuntimeProject),
 });
 export type ProviderAdapterV2RuntimePolicy = typeof ProviderAdapterV2RuntimePolicy.Type;
 

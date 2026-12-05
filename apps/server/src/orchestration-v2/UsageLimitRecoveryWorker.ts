@@ -12,6 +12,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 import { routineSpan } from "@t3tools/shared/observability";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
 export const MAX_OVERDUE_ARM_MS = 24 * 60 * 60 * 1000;
 
@@ -108,14 +109,22 @@ const makeSweep = Effect.gen(function* () {
     const preferences = yield* settings.getSettings;
     const candidates = yield* projections.getLimitRecoveryCandidates({
       now,
-      autoResume: preferences.autoResumeLimitedThreads,
+      // A project can turn auto-resume on while the machine leaves it off.
+      autoResume:
+        preferences.autoResumeLimitedThreads ||
+        Object.values(preferences.projectSettingsOverrides).some(
+          (entry) => entry?.autoResumeLimitedThreads === true,
+        ),
       snooze: preferences.snoozeLimitedThreads,
     });
     let acted = false;
     for (const thread of candidates) {
+      const project = resolveProjectSettings(preferences, thread.projectId).settings;
+      // A paused project refuses the resume; it waits until the project is resumed.
+      if (project.projectPaused) continue;
       const command = limitRecoveryCommand(
         thread,
-        preferences.autoResumeLimitedThreads,
+        project.autoResumeLimitedThreads,
         nowMs,
         preferences.snoozeLimitedThreads,
       );

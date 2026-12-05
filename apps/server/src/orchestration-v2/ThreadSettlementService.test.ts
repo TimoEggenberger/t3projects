@@ -6,6 +6,7 @@ import {
   EnvironmentId,
   GitManagerError,
   ProjectId,
+  projectCoordinatorId,
   EventId,
   ProviderInstanceId,
   MessageId,
@@ -142,6 +143,16 @@ function persistedLink(
 }
 
 describe("isAutoSettlementCandidate", () => {
+  it("exempts the project coordinator from automatic settlement", () => {
+    const projectId = ProjectId.make("project-1");
+    expect(
+      ThreadSettlementService.isAutoSettlementCandidate(
+        shell({ projectId, id: projectCoordinatorId(projectId) }),
+        NOW_MS,
+      ),
+    ).toBe(false);
+  });
+
   it("settles a thread whose only background work is a command left running", () => {
     expect(
       ThreadSettlementService.isAutoSettlementCandidate(

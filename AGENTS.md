@@ -1,48 +1,29 @@
-# T3 Code
+# T3Projects
 
-T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
+T3Projects is an unofficial fork of T3 Code focused on project coordination: each project has a coordinator conversation that delegates work to worker threads. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients. It is not affiliated with T3 Tools, Inc.; keep T3 Code's names, logos, and hosted services out of anything the fork ships (see [TRADEMARK.md](TRADEMARK.md)).
 
-You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
+## What the fork keeps from T3 Code
 
-## What makes T3 Code special?
+- **Open.** All code is public and MIT licensed.
+- **Fast.** Audit changes for performance regressions: oversized websocket payloads, continuously repainting CSS animations, lists that are hard to render.
+- **Remote ready.** The `t3` websocket layer serves local, LAN, Tailscale, and SSH-tunnel connections. T3 Connect, T3 Code's hosted relay, is not configured in this fork.
+- **Multi-surface.** Every feature considers **web** (served by the local server), **desktop** (Electron, bundles the server), and **mobile** (React Native for iOS and Android).
 
-We have over 500,000 users who love T3 Code. It's important we maintain the things they love as we continue to iterate on the product. Here's a brief list of the things we can never compromise on.
+## What the fork adds and must not do
 
-### 1. Open at the core
+- Projects: the project list home screen, the coordinator, the Threads panel, and project settings.
+- **No data collection.** Never add analytics, crash reporting, or any default network destination. Never point the fork at T3 Code's services (`t3.codes`, its relay, Clerk instance, Expo project, or npm package).
+- **Own identity.** Data lives in `~/.t3projects`, app ids use `dev.t3projects`, and app links use `t3projects://`, so the fork never shares state with an installed T3 Code.
+- **Upstream stays mergeable.** Prefer small, contained changes over rewrites of shared code, so the scheduled upstream sync keeps merging.
+- **Branding lives in client copy only.** Web, mobile and desktop copy says "T3Projects"; `vp run fork:sync rebrand` applies that to upstream's "T3 Code" (see `scripts/fork-sync.ts` for the scope). Server text, agent instructions and MCP tool text keep upstream's wording, so they merge cleanly and the evals stay valid.
 
-T3 Code is truly open. We share our roadmap, we share how we think about things, and of course we share all our code. A large number of our users run forks (our MIT license covers source code only, not T3 Code's trademarks or branding; see [TRADEMARK.md](TRADEMARK.md)). We work in the open, and should strive to stay that way.
+## Working style
 
-### 2. Performance without compromise
-
-Lots of apps have gotten bogged down with bad tech decisions and "slop". We have not, and we're proud of the performance of T3 Code. We regularly audit for performance regressions, often caused by sending too much data over websockets, css animations causing gpu spikes, lists being hard to render, and more. Make sure all changes are considerate of performance impact.
-
-### 3. Remote ready
-
-The architecture of T3 Code's websocket layer (`t3`) enables a lot of awesome remote features. These have become core to the product. Whether users are connecting directly over their local network, using Tailscale, or leaning in fully with T3 Connect (our tunnel solution, also in this repo), we need to make sure new features are properly supported.
-
-### 4. Multi-surface
-
-T3 Code has 3 key app surfaces: **web**, **desktop**, and **mobile**.
-
-**Web** is kind of two surfaces, as we have the public facing "app.t3.codes" as well as locally hosting the web app through the `t3` command. Both need to be supported by all new features where reasonable.
-
-**Desktop** is the main surface most users install first. It's a full Electron app that bundles the server runner as well. The desktop app can also be used as the host server, allowing remote connections from app.t3.codes or the mobile app.
-
-**Mobile** is a React Native app for both iOS and Android, available on the App Store and Google Play. The mobile app allows for connecting to any T3 Code server to control work remotely.
-
-## A note from Theo
-
-I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
-
-Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to honor the dev's intent in both a minimal and realistic fashion.
-
-The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
-
-Of note: Most T3 Code contributions will come from T3 Code itself, often controlled remotely. This means you should be careful about accessing data, killing dev servers, and other things that may damage the T3 Code instance that the contributor is using.
+Understand the real constraint, then build the smallest model that makes the correct behavior unsurprising. Do not preserve complexity just because it already exists, and do not add machinery because it looks impressive. Fight scope creep, and honor the developer's intent in a minimal and realistic way. The guidance below is a set of good defaults; the developer's preferences override it.
 
 ## Terminology
 
-- **you** = the agent reading this file. **we / us / maintainers** = Theo, Julius, and the people building T3 Code. **user** = person driving coding agents in T3 Code. **agent** = coding agent running inside T3 Code.
+- **you** = the agent reading this file. **we / us / maintainers** = the people building T3Projects. **user** = person driving coding agents in T3Projects. **agent** = coding agent running inside T3Projects.
 - Domain terms (environment, project, thread, turn, provider, checkpoint, etc.): [00_glossary.md](docs/internals/00_glossary.md).
 
 ## The three ways to hurt yourself

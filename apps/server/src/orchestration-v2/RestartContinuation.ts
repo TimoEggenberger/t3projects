@@ -373,6 +373,11 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
               threadId: input.threadId,
               sourceRunId: input.sourceRunId,
             }),
+          OrchestratorProjectPausedError: () =>
+            Effect.logInfo("orchestration-v2.restart-continuation.project-paused", {
+              threadId: input.threadId,
+              sourceRunId: input.sourceRunId,
+            }),
         }),
       );
   },

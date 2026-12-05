@@ -519,6 +519,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+  /** The local agent that launched this thread via MCP. Independent from orchestration lineage. */
+  launchedByThreadId: Schema.optionalKey(ThreadId),
   workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   lineage: OrchestrationV2AppThreadLineage,
   forkedFrom: Schema.NullOr(
@@ -2448,6 +2450,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+  launchedByThreadId: Schema.optionalKey(ThreadId),
   workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   latestRunId: Schema.NullOr(RunId),
   latestRunRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2582,11 +2585,14 @@ export const OrchestrationV2OlderSettledThreads = Schema.Struct({
 });
 export type OrchestrationV2OlderSettledThreads = typeof OrchestrationV2OlderSettledThreads.Type;
 
+const ThreadFamilySubjectStatus = Schema.Literals(["active", "archived", "deleted", "missing"]);
+
 export const OrchestrationV2ThreadShellSnapshot = Schema.Struct({
   schemaVersion: PositiveInt,
   snapshotSequence: NonNegativeInt,
   threads: Schema.Array(OrchestrationV2ThreadShell),
   archivedThreads: Schema.Array(OrchestrationV2ThreadShell),
+  familySubjectStatus: Schema.optionalKey(ThreadFamilySubjectStatus),
 });
 export type OrchestrationV2ThreadShellSnapshot = typeof OrchestrationV2ThreadShellSnapshot.Type;
 
@@ -3362,6 +3368,8 @@ export const OrchestrationV2Command = Schema.Union([
     linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
     /** Only the server sets this, with `linkOrigin`, for a linked environment's delegated task. */
     delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+    /** Only the server stamps the local MCP caller. */
+    launchedByThreadId: Schema.optionalKey(ThreadId),
     /** Only the server sets this, for a thread that is a workflow run's agent step. */
     workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
     importedNativeThread: Schema.optional(
@@ -4143,6 +4151,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   searchThreadStream: "orchestration.searchThreadStream",
   getArchivedShellSnapshot: "orchestration.getArchivedShellSnapshot",
   getThreadFamily: "orchestration.getThreadFamily",
+  getProjectUsage: "orchestration.getProjectUsage",
   getThreadTitles: "orchestration.getThreadTitles",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
@@ -4274,6 +4283,25 @@ export const OrchestrationV2SubscribeShellInput = Schema.Struct({
 });
 export type OrchestrationV2SubscribeShellInput = typeof OrchestrationV2SubscribeShellInput.Type;
 
+export const OrchestrationV2GetProjectUsageInput = Schema.Struct({ projectId: ProjectId });
+export type OrchestrationV2GetProjectUsageInput = typeof OrchestrationV2GetProjectUsageInput.Type;
+
+/** Token use of one thread's turns, summed as the providers reported it. */
+export const OrchestrationV2ThreadUsage = Schema.Struct({
+  threadId: ThreadId,
+  title: Schema.String,
+  archived: Schema.Boolean,
+  turns: NonNegativeInt,
+  inputTokens: NonNegativeInt,
+  outputTokens: NonNegativeInt,
+});
+export type OrchestrationV2ThreadUsage = typeof OrchestrationV2ThreadUsage.Type;
+
+export const OrchestrationV2ProjectUsage = Schema.Struct({
+  threads: Schema.Array(OrchestrationV2ThreadUsage),
+});
+export type OrchestrationV2ProjectUsage = typeof OrchestrationV2ProjectUsage.Type;
+
 export const OrchestrationV2GetThreadFamilyInput = Schema.Struct({
   threadId: ThreadId,
 });
@@ -4287,6 +4315,7 @@ export type OrchestrationV2GetThreadFamilyInput = typeof OrchestrationV2GetThrea
 export const OrchestrationV2ThreadFamily = Schema.Struct({
   snapshotSequence: NonNegativeInt,
   threads: Schema.Array(OrchestrationV2ThreadShell),
+  familySubjectStatus: Schema.optionalKey(ThreadFamilySubjectStatus),
 });
 export type OrchestrationV2ThreadFamily = typeof OrchestrationV2ThreadFamily.Type;
 
@@ -4827,6 +4856,10 @@ export const OrchestrationV2RpcSchemas = {
   getThreadFamily: {
     input: OrchestrationV2GetThreadFamilyInput,
     output: OrchestrationV2ThreadFamily,
+  },
+  getProjectUsage: {
+    input: OrchestrationV2GetProjectUsageInput,
+    output: OrchestrationV2ProjectUsage,
   },
   getThreadTitles: {
     input: OrchestrationV2GetThreadTitlesInput,

@@ -30,6 +30,7 @@ import {
   AuthTerminalReadScope,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
+  isProjectCoordinator,
   isProviderNativeSubagentThread,
   MessageId,
   ThreadId,
@@ -122,6 +123,7 @@ import {
   threadRouteOpensDraft,
 } from "./thread-route-hydration";
 import { ThreadHeader } from "./ThreadHeader";
+import { CoordinatorThreadBar } from "../projects/CoordinatorThreadBar";
 import { resumeThread } from "./resume-thread";
 import {
   useAndroidWorkspaceBack,
@@ -1051,15 +1053,24 @@ function ThreadRouteContent(
       <ThreadScreenBinding
         header={
           props.inspectorPresentation ? null : (
-            <ThreadHeader
-              title={selectedThread.title}
-              subtitle={threadStatusLabel ?? headerSubtitle}
-              gitControls={threadGitControlProps}
-              hasThreadCwd={selectedThreadCwd !== null}
-              inspectorMode={inspectorMode}
-              onOpenFilesInspector={handleOpenFilesInspector}
-              onReturnToThread={props.onReturnToThread}
-            />
+            <>
+              <ThreadHeader
+                title={selectedThread.title}
+                subtitle={threadStatusLabel ?? headerSubtitle}
+                gitControls={threadGitControlProps}
+                hasThreadCwd={selectedThreadCwd !== null}
+                inspectorMode={inspectorMode}
+                onOpenFilesInspector={handleOpenFilesInspector}
+                onReturnToThread={props.onReturnToThread}
+              />
+              {isProjectCoordinator(selectedThread.projectId, selectedThread.id) ? (
+                <CoordinatorThreadBar
+                  environmentId={selectedThread.environmentId}
+                  projectId={selectedThread.projectId}
+                  threadId={selectedThread.id}
+                />
+              ) : null}
+            </>
           )
         }
         canOperateThread={canOperateThread}

@@ -6,6 +6,7 @@ import { threadPullRequestLinkMode } from "@t3tools/client-runtime/thread-pull-r
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 
 import {
+  scopedProjectKey,
   scopedThreadKey,
   scopeProjectRef,
   scopeThreadRef,
@@ -72,6 +73,7 @@ import {
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
+  Layers3Icon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -461,6 +463,17 @@ function OpenCommandPaletteDialog(props: {
         linkedThreadSearch: props.openIntent?.kind === "search" ? props.openIntent : null,
       },
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Restore DOM focus after the child picker releases the dialog focus trap.
+  useEffect(() => {
+    if (!props.initialContext) return;
+    const frame = requestAnimationFrame(() => {
+      const popup = document.querySelector("[data-command-palette]");
+      if (popup && (document.activeElement === popup || document.activeElement === document.body)) {
+        popup.querySelector("input")?.focus();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [props.initialContext]);
   const linkedThreadSearch = initialSearch.linkedThreadSearch;
   // Rows were captured when the palette opened; drop any hidden since then.
   const hiddenKeys = useHiddenThreadKeys();
@@ -596,6 +609,8 @@ function OpenCommandPaletteDialog(props: {
   const [addProjectDraftId] = useState(() =>
     props.openIntent?.kind === "add-project" ? (props.openIntent.draftId ?? null) : null,
   );
+  const openProjectOverview =
+    props.openIntent?.kind === "add-project" && props.openIntent.openProjectOverview === true;
   const captureProjectOpen = () => {
     const draftId = addProjectDraftId;
     const request = Symbol();
@@ -615,6 +630,7 @@ function OpenCommandPaletteDialog(props: {
           });
     return {
       pathname: router.latestLocation.pathname,
+      href: router.latestLocation.href,
       isCurrent: () =>
         !draftProjectChanged &&
         (draftId === null || latestDraftProjectOpen.get(draftId) === request),
@@ -644,6 +660,12 @@ function OpenCommandPaletteDialog(props: {
     projectOpen: ReturnType<typeof captureProjectOpen>,
   ): Promise<void> => {
     if (!projectOpen.isCurrent()) return;
+    if (openProjectOverview) {
+      if (router.latestLocation.href === projectOpen.href) {
+        await navigate({ to: "/", search: { project: scopedProjectKey(projectRef) } });
+      }
+      return;
+    }
     if (project !== null && (await moveDraftToAddedProject(project, projectOpen.pathname))) return;
     if (router.latestLocation.pathname === projectOpen.pathname) {
       await handleNewThread(projectRef);
@@ -1494,7 +1516,7 @@ function OpenCommandPaletteDialog(props: {
       value: "action:triage",
       searchTerms: ["triage", "bug", "issue", "report", "broken", "debug", "help", "support"],
       title: gt("Triage an issue"),
-      description: gt("An agent investigates a T3 Code problem and helps file an issue"),
+      description: gt("An agent investigates a T3Projects problem and helps file an issue"),
       icon: <BugIcon className={ITEM_ICON_CLASS} />,
       run: () => startTriage(triageEnvironmentId),
     });
@@ -1768,6 +1790,17 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
+  actionItems.push({
+    kind: "action",
+    value: "action:project-overview",
+    title: gt("Open project overview"),
+    searchTerms: ["projects", "projekte", "coordinator", "workers"],
+    icon: <Layers3Icon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/", search: {} });
+    },
+  });
+
   actionItems.push(changeThemeItem);
   actionItems.push(changeAppearanceItem);
 
@@ -1834,7 +1867,7 @@ function OpenCommandPaletteDialog(props: {
       "openclaw",
       "hermes",
     ],
-    title: gt("Use T3 Code in another app (MCP)"),
+    title: gt("Use T3Projects in another app (MCP)"),
     icon: <PlugIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openUseInAnotherApp(
@@ -2112,14 +2145,29 @@ function OpenCommandPaletteDialog(props: {
       cwd,
     );
     if (existing) {
+      using projectOpen = captureProjectOpen();
       // Adding an archived project's folder again brings the project back.
       if (existing.archivedAt != null) {
-        void updateProject({
+        const result = await updateProject({
           environmentId: existing.environmentId,
           input: { projectId: existing.id, archived: false },
-        }).then((result) => reportProjectFailure(gt("Failed to unarchive project"), result));
+        });
+        if (result._tag === "Failure") {
+          reportProjectFailure(gt("Failed to unarchive project"), result);
+          return;
+        }
       }
-      if (await moveDraftToAddedProject(existing, router.latestLocation.pathname)) {
+      if (openProjectOverview) {
+        await openSyncedProject(
+          scopeProjectRef(existing.environmentId, existing.id),
+          existing,
+          projectOpen,
+        );
+        closeProjectView();
+        return;
+      }
+      if (!projectOpen.isCurrent()) return;
+      if (await moveDraftToAddedProject(existing, projectOpen.pathname)) {
         closeProjectView();
         return;
       }
@@ -2481,6 +2529,7 @@ function OpenCommandPaletteDialog(props: {
     ).catch(() => null);
     const paletteAfterSync = useCommandPaletteStore.getState();
     if (paletteAfterSync.open || paletteAfterSync.session !== paletteAtStart.session) return;
+    if (openProjectOverview && project === null) return;
     const navigationResult = await settlePromise(() =>
       openSyncedProject(projectRef, project, projectOpen),
     );
@@ -2709,7 +2758,9 @@ function OpenCommandPaletteDialog(props: {
     newProjectFlow !== null
       ? gt("Project name")
       : (remoteProjectInputPlaceholder(addProjectCloneFlow, messages) ??
-        getCommandPaletteInputPlaceholder(paletteMode, messages));
+        (!isBrowsing && activeGroups[0]?.value.startsWith("sources:")
+          ? messages(msg("Enter project path (e.g. ~/projects/my-app)"))
+          : getCommandPaletteInputPlaceholder(paletteMode, messages)));
   const isSubmenu = paletteMode === "submenu" || paletteMode === "submenu-browse";
   const hasHighlightedBrowseItem = highlightedItemValue?.startsWith("browse:") ?? false;
   const canWriteSourceControl = useEnvironmentScope(

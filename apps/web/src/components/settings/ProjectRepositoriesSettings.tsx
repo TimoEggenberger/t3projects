@@ -141,7 +141,14 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
     <>
       <SettingsRow
         title={member.environmentLabel ?? gt("Environment")}
-        description={member.workspaceRoot}
+        description={
+          <span className="block space-y-1">
+            <span className="block">{member.workspaceRoot}</span>
+            <span className="block">
+              <T>Folders added here are available to threads running on this environment.</T>
+            </span>
+          </span>
+        }
         control={
           <Button
             size="xs"

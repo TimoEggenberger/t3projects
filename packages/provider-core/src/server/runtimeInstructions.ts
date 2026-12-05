@@ -24,8 +24,10 @@ export function buildRuntimeInstructions(runtime: {
   readonly reasoningEffort?: string | undefined;
   /** False when the session's system prompt already carries the linking instructions. */
   readonly pullRequestLinking?: boolean;
-  /** Adds the folder list of a multi-folder thread. */
-  readonly runtimePolicy?: Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace"> | undefined;
+  /** Adds the folder list of a multi-folder thread and the project's instructions and memory. */
+  readonly runtimePolicy?:
+    | Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace" | "project">
+    | undefined;
 }): string {
   const harness = toSingleLine(runtime.harness);
   const model = toSingleLine(runtime.model ?? "");
@@ -40,15 +42,92 @@ export function buildRuntimeInstructions(runtime: {
   const feedback = feedbackLine ? `\n${feedbackLine}` : "";
   const workspace =
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
+  const project =
+    runtime.runtimePolicy === undefined
+      ? { instructions: "", memory: "" }
+      : buildProjectInstructions(runtime.runtimePolicy);
   const linked =
     runtime.pullRequestLinking === false
       ? runtimeInfo
       : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
-  return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
+  return [linked + feedback, workspace, project.instructions, project.memory]
+    .filter((block) => block !== "")
+    .join("\n\n");
 }
 
 function toSingleLine(value: string): string {
   return value.replaceAll(/\s+/g, " ").trim();
+}
+
+/** Project text is user- and agent-written; it must not end the block that holds it. */
+const projectText = (value: string) => value.replaceAll(/<\/(project_\w*)/g, "<\\/$1");
+
+const PROJECT_MEMORY_SAVE_HINT =
+  "When the user asks to remember or forget something for this project, update `memory` with `t3_project_update`.";
+
+/**
+ * The project's goal and instructions, and its memory, as separate blocks so a harness with a
+ * per-entry size cap can send them apart. Memory is agent-written, so it is labeled as notes.
+ */
+export function buildProjectInstructions(
+  runtimePolicy: Pick<ProviderAdapterV2RuntimePolicy, "project">,
+): { readonly instructions: string; readonly memory: string } {
+  const project = runtimePolicy.project;
+  if (project === undefined) return { instructions: "", memory: "" };
+  const goal = projectText(project.goal.replaceAll(LINE_BREAKING, " ").trim());
+  const instructions = projectText(project.instructions.trim());
+  const memory = projectText(project.memory.trim());
+  return {
+    instructions:
+      goal === "" && instructions === ""
+        ? ""
+        : [
+            "<project_instructions>",
+            "The user set these for every thread in this T3Projects project. The repository's own instructions still apply.",
+            ...(goal === "" ? [] : [`Project goal: ${goal}`]),
+            ...(instructions === "" ? [] : ["", instructions]),
+            "</project_instructions>",
+          ].join("\n"),
+    memory:
+      memory === ""
+        ? ""
+        : [
+            "<project_memory>",
+            `Notes earlier threads in this project saved. Verify them before relying on them. ${PROJECT_MEMORY_SAVE_HINT}`,
+            "",
+            memory,
+            "</project_memory>",
+          ].join("\n"),
+  };
+}
+
+/** Splits text into pieces of at most `maxBytes` UTF-8 bytes, at line breaks where it can. */
+export function splitByBytes(text: string, maxBytes: number): ReadonlyArray<string> {
+  const pieces: Array<string> = [];
+  let current = "";
+  for (const line of text.split("\n")) {
+    const candidate = current === "" ? line : `${current}\n${line}`;
+    if (byteLength(candidate) <= maxBytes) {
+      current = candidate;
+      continue;
+    }
+    if (current !== "") pieces.push(current);
+    // A line over the cap is cut by code point, so no character is split.
+    current = "";
+    let bytes = 0;
+    for (const char of line) {
+      const size = byteLength(char);
+      if (bytes + size > maxBytes) {
+        pieces.push(current);
+        current = "";
+        bytes = 0;
+      }
+      current += char;
+      bytes += size;
+    }
+  }
+  if (current !== "") pieces.push(current);
+  return pieces;
 }
 
 // Codex truncates context entries over 4,000 bytes, and this block is sent as its own entry.

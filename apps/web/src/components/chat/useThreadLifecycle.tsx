@@ -20,6 +20,7 @@ import type { usePendingThreadRequests } from "./usePendingThreadRequests";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
+  isProjectCoordinator,
   type EnvironmentId,
   type ScopedThreadRef,
   type ThreadId,
@@ -717,6 +718,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         void handleUnsettleActiveThread();
         return;
       }
+      if (isProjectCoordinator(activeThreadShell.projectId, activeThreadShell.id)) return false;
       if (settleAndAdvance(activeThreadRef)) return;
       void settleThread(activeThreadRef).then(
         toastThreadActionFailure(m(msg("Failed to settle thread"))),

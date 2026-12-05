@@ -40,6 +40,7 @@ import type {
   OrchestrationV2OlderSettledCount,
   OrchestrationV2OlderSettledCursor,
   OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2ProjectUsage,
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderTurn,
   OrchestrationV2Run,
@@ -199,6 +200,7 @@ export type ProjectionRecoveryKind =
 export type ProjectionLimitRecoveryCandidate = Pick<
   OrchestrationV2ThreadShell,
   | "id"
+  | "projectId"
   | "status"
   | "lastErrorClass"
   | "latestRunId"
@@ -519,6 +521,7 @@ export interface ActiveShellIndexEntry extends Pick<
   | "pinnedAt"
   | "pinOrderKey"
   | "snoozedUntil"
+  | "launchedByThreadId"
 > {
   /** False only when no run, request, work item, or watch can make the shell live. */
   readonly mayBeLive: boolean;
@@ -707,6 +710,10 @@ export interface ProjectionStoreV2Shape {
   readonly getThreadTitles: (
     threadIds: ReadonlyArray<ThreadId>,
   ) => Effect.Effect<Record<ThreadId, string>, ProjectionStoreV2Error>;
+  /** Reported token use per thread of one project, archived threads included. */
+  readonly getProjectUsage: (
+    projectId: ProjectId,
+  ) => Effect.Effect<OrchestrationV2ProjectUsage, ProjectionStoreV2Error>;
   readonly getThreadWorktreePaths: (options?: {
     readonly includeArchived?: boolean;
   }) => Effect.Effect<
@@ -1277,6 +1284,7 @@ type ShellThreadRow = {
   readonly fork_run_ids_json: string | null;
   readonly thread_id: string;
   readonly payload_json: string;
+  readonly launched_by_thread_id: string | null;
   readonly forked_from_run_source_thread_id: string | null;
   readonly worktree_path: string | null;
   readonly latest_run_id: string | null;
@@ -1926,6 +1934,11 @@ export function threadShellFromProjection(
       (left, right) =>
         DateTime.toEpochMillis(right.updatedAt) - DateTime.toEpochMillis(left.updatedAt),
     );
+  const launchedByThreadId =
+    projection.thread.launchedByThreadId ??
+    (projection.thread.createdBy === "agent" && projection.thread.creationSource === "mcp"
+      ? userMessages.find((message) => String(message.id) === projection.thread.id)?.senderThreadId
+      : undefined);
   const latestUserAuthoredMessageAt =
     userMessages.find((message) => message.createdBy === "user")?.updatedAt ?? null;
   const latestCompletedRunRequestedAt =
@@ -1995,6 +2008,7 @@ export function threadShellFromProjection(
       ? {}
       : { activeOrderKey: projection.thread.activeOrderKey }),
     lineage: projection.thread.lineage,
+    ...(launchedByThreadId === undefined ? {} : { launchedByThreadId }),
     forkedFrom: projection.thread.forkedFrom,
     activeProviderThreadId: projection.thread.activeProviderThreadId,
     ...(projection.thread.historyOrigin === undefined
@@ -2154,6 +2168,7 @@ function isActivityRunForShell(
 
 type ShellThreadState = {
   readonly thread: OrchestrationV2ThreadProjection["thread"];
+  readonly launchedByThreadId: ThreadId | undefined;
   readonly latestRunId: RunId | null;
   readonly latestRunStatus: OrchestrationV2ShellThreadStatus;
   readonly latestRunRequestedAt: DateTime.Utc | null;
@@ -2319,6 +2334,9 @@ function shellFromState(input: {
       ? {}
       : { activeOrderKey: input.state.thread.activeOrderKey }),
     lineage: input.state.thread.lineage,
+    ...(input.state.launchedByThreadId === undefined
+      ? {}
+      : { launchedByThreadId: input.state.launchedByThreadId }),
     forkedFrom: input.state.thread.forkedFrom,
     activeProviderThreadId: input.state.thread.activeProviderThreadId,
     ...(input.state.thread.historyOrigin === undefined
@@ -5194,6 +5212,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             pendingRuntimeRequest: null,
             limitRecovery: thread.limitRecovery ?? null,
             snoozedUntil: thread.snoozedUntil ?? null,
+            projectId: thread.projectId,
           });
         }
         return candidates;
@@ -8542,6 +8561,21 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       )`;
     };
 
+    // MCP launch uses the same id for the thread and its initial message. Older launches
+    // did not stamp the caller on the thread, but the initial message still names it.
+    const shellLaunchSenderThreadId = sql`CASE WHEN json_valid(t.payload_json) THEN COALESCE(
+      json_extract(t.payload_json, '$.launchedByThreadId'),
+      CASE WHEN json_extract(t.payload_json, '$.createdBy') = 'agent'
+         AND json_extract(t.payload_json, '$.creationSource') = 'mcp'
+      THEN (
+        SELECT json_extract(message.payload_json, '$.senderThreadId')
+        FROM orchestration_v2_projection_messages message
+        WHERE message.message_id = t.thread_id
+          AND message.thread_id = t.thread_id
+          AND message.role = 'user'
+      ) END
+    ) END`;
+
     const selectShellThreadRows = (
       threadId?: ThreadId,
       {
@@ -8694,6 +8728,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 ORDER BY link.updated_at DESC, link.turn_item_id DESC
                 LIMIT 1
               ) AS pending_link_request_payload_json,
+              ${shellLaunchSenderThreadId} AS launched_by_thread_id,
               (
                 SELECT message.updated_at
                 FROM orchestration_v2_projection_messages message
@@ -9464,6 +9499,10 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         ];
         return {
           thread,
+          launchedByThreadId:
+            row.launched_by_thread_id === null
+              ? undefined
+              : ThreadId.make(row.launched_by_thread_id),
           latestRunId,
           latestRunStatus,
           latestRunRequestedAt,
@@ -9593,7 +9632,27 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           ),
         ),
       ]);
+      const familyOf = options?.familyOf;
+      const subject =
+        familyOf === undefined || (options?.location === "active" && targetThreadIds.has(familyOf))
+          ? undefined
+          : (yield* sql<{
+              readonly deleted_at: string | null;
+              readonly archived_at: string | null;
+            }>`
+            SELECT deleted_at, archived_at FROM orchestration_v2_projection_threads
+            WHERE thread_id = ${familyOf}
+          `)[0];
+      let familySubjectStatus: OrchestrationV2ThreadShellSnapshot["familySubjectStatus"];
+      if (familyOf !== undefined) {
+        if (subject?.deleted_at != null) familySubjectStatus = "deleted";
+        else if (subject?.archived_at != null) familySubjectStatus = "archived";
+        else if (targetThreadIds.has(familyOf) || subject !== undefined)
+          familySubjectStatus = "active";
+        else familySubjectStatus = "missing";
+      }
       return {
+        familySubjectStatus,
         targetThreadIds,
         threadRows,
         runRows,
@@ -9606,6 +9665,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     });
 
     const decodeShellSnapshot = Effect.fn("ProjectionStore.decodeShellSnapshot")(function* ({
+      familySubjectStatus,
       targetThreadIds,
       threadRows,
       runRows,
@@ -9651,6 +9711,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         snapshotSequence: sequenceRows[0]?.snapshot_sequence ?? 0,
         threads: shells.filter((thread) => thread.archivedAt === null),
         archivedThreads: shells.filter((thread) => thread.archivedAt !== null),
+        ...(familySubjectStatus === undefined ? {} : { familySubjectStatus }),
       };
     }, Effect.mapError(shellSnapshotReadError));
 
@@ -9814,6 +9875,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         readonly relationship_to_parent: string | null;
         readonly parent_thread_id: string | null;
         readonly root_thread_id: string;
+        readonly launched_by_thread_id: string | null;
         readonly side_chat: number | null;
         readonly delegated_from_environment_id: string | null;
         readonly delegated_from_thread_id: string | null;
@@ -9829,6 +9891,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         SELECT
           t.thread_id,
           t.project_id,
+          ${shellLaunchSenderThreadId} AS launched_by_thread_id,
           ${indexedField("$.lineage.relationshipToParent")} AS relationship_to_parent,
           ${indexedField("$.lineage.parentThreadId")} AS parent_thread_id,
           ${indexedField("$.lineage.rootThreadId")} AS root_thread_id,
@@ -9897,6 +9960,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         id: ThreadId.make(row.thread_id),
         projectId: ProjectId.make(row.project_id),
         lineage: shellIndexLineage(row),
+        ...(row.launched_by_thread_id === null
+          ? {}
+          : { launchedByThreadId: ThreadId.make(row.launched_by_thread_id) }),
         ...(row.delegated_from_environment_id === null || row.delegated_from_thread_id === null
           ? {}
           : {
@@ -10014,6 +10080,48 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         WHERE deleted_at IS NULL AND thread_id IN ${sql.in(threadIds)}
       `;
       return Object.fromEntries(rows.map((row) => [row.thread_id, row.title]));
+    }, Effect.mapError(shellSnapshotReadError));
+
+    const getProjectUsage = Effect.fn("ProjectionStore.getProjectUsage")(function* (
+      projectId: ProjectId,
+    ) {
+      // Main-agent counts plus what the provider attributed to native subagents and compaction.
+      const rows = yield* sql<{
+        readonly thread_id: ThreadId;
+        readonly title: string;
+        readonly archived_at: string | null;
+        readonly turns: number;
+        readonly input_tokens: number | null;
+        readonly output_tokens: number | null;
+      }>`
+        SELECT t.thread_id, t.title, t.archived_at,
+          COUNT(turn.provider_turn_id) AS turns,
+          SUM(
+            COALESCE(json_extract(turn.payload_json, '$.turnTokenUsage.inputTokens'), 0) +
+            COALESCE(json_extract(turn.payload_json, '$.turnTokenUsage.otherUsage.inputTokens'), 0)
+          ) AS input_tokens,
+          SUM(
+            COALESCE(json_extract(turn.payload_json, '$.turnTokenUsage.outputTokens'), 0) +
+            COALESCE(json_extract(turn.payload_json, '$.turnTokenUsage.otherUsage.outputTokens'), 0)
+          ) AS output_tokens
+        FROM orchestration_v2_projection_threads t
+        INNER JOIN orchestration_v2_projection_provider_turns turn ON turn.thread_id = t.thread_id
+        WHERE t.project_id = ${projectId} AND t.deleted_at IS NULL
+          AND json_valid(turn.payload_json)
+          AND json_extract(turn.payload_json, '$.turnTokenUsage.localCommand') IS NOT 1
+        GROUP BY t.thread_id
+        ORDER BY input_tokens + output_tokens DESC, t.thread_id
+      `;
+      return {
+        threads: rows.map((row) => ({
+          threadId: row.thread_id,
+          title: row.title,
+          archived: row.archived_at !== null,
+          turns: row.turns,
+          inputTokens: Math.max(0, Math.trunc(row.input_tokens ?? 0)),
+          outputTokens: Math.max(0, Math.trunc(row.output_tokens ?? 0)),
+        })),
+      };
     }, Effect.mapError(shellSnapshotReadError));
 
     const findGuestShareThreadId = Effect.fn("ProjectionStore.findGuestShareThreadId")(function* (
@@ -10189,6 +10297,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getSettlementCandidates: readOnReader(getSettlementCandidates),
       getThreadsWithPullRequests: readOnReader(getThreadsWithPullRequests),
       getThreadTitles: readOnReader(getThreadTitles),
+      getProjectUsage: readOnReader(getProjectUsage),
       getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
       getThreadWorktreePaths: readOnReader(getThreadWorktreePaths),
       getOpenRemoteDelegatedTasks: getOpenRemoteDelegatedTasks.pipe(NodeSqliteClient.readOnly),

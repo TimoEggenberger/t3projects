@@ -1,3 +1,4 @@
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
 import type { ChildThreadApproval } from "@t3tools/client-runtime/state/thread-requests";
@@ -94,8 +95,17 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   );
 }
 
-export function ChildThreadApprovals({ threadRef }: { threadRef: ScopedThreadRef | null }) {
-  const approvals = useAtomValue(childThreadApprovalsAtom(threadRef));
+export function ChildThreadApprovals({
+  threadRef,
+  childKeys,
+}: {
+  threadRef: ScopedThreadRef | null;
+  childKeys?: ReadonlySet<string>;
+}) {
+  const allApprovals = useAtomValue(childThreadApprovalsAtom(threadRef));
+  const approvals = childKeys
+    ? allApprovals.filter((entry) => childKeys.has(scopedThreadKey(entry.thread)))
+    : allApprovals;
   if (approvals.length === 0) return null;
   return (
     <div className="mb-2 flex max-h-80 flex-col gap-2 overflow-auto">

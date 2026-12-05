@@ -41,6 +41,32 @@ async function reloadRightPanelStore() {
 }
 
 describe("rightPanelStore", () => {
+  it("defaults a coordinator panel to Threads and preserves existing visibility and selection", () => {
+    const store = useRightPanelStore.getState();
+    store.initializeProjectThreads(refA);
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, refA)).toBe(
+      "project-threads",
+    );
+    store.close(refA);
+    store.initializeProjectThreads(refA);
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA),
+    ).toMatchObject({
+      isOpen: false,
+      activeSurfaceId: "project-threads",
+      surfaces: [{ kind: "project-threads" }],
+    });
+    store.open(refB, "files");
+    store.initializeProjectThreads(refB);
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refB),
+    ).toMatchObject({
+      isOpen: true,
+      activeSurfaceId: "files",
+      surfaces: [{ kind: "project-threads" }, { kind: "files" }],
+    });
+  });
+
   it("opens a hosted side chat's panel actions in its parent's panel until unhosted", () => {
     const store = useRightPanelStore.getState();
     const unhost = hostRightPanel(refB, refA);

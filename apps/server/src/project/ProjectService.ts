@@ -550,13 +550,24 @@ export const make = Effect.gen(function* () {
     projectId: ProjectId,
     input: Pick<
       ProjectUpdateInput,
-      "scripts" | "defaultModelSelection" | "defaultThreadEnvMode" | "autoPull"
+      | "scripts"
+      | "defaultModelSelection"
+      | "defaultThreadEnvMode"
+      | "autoPull"
+      | "goal"
+      | "instructions"
+      | "memory"
+      | "paused"
     >,
   ) =>
     input.scripts === undefined &&
     input.defaultModelSelection === undefined &&
     input.defaultThreadEnvMode === undefined &&
-    input.autoPull === undefined
+    input.autoPull === undefined &&
+    input.goal === undefined &&
+    input.instructions === undefined &&
+    input.memory === undefined &&
+    input.paused === undefined
       ? Effect.void
       : serverSettings.getSettings.pipe(
           // A patch replaces the project's whole entry, so its other overrides are carried over.
@@ -571,6 +582,12 @@ export const make = Effect.gen(function* () {
                 ? {}
                 : { defaultThreadEnvMode: input.defaultThreadEnvMode }),
               ...(input.autoPull === undefined ? {} : { defaultAutoPull: input.autoPull }),
+              ...(input.goal === undefined ? {} : { projectGoal: input.goal }),
+              ...(input.instructions === undefined
+                ? {}
+                : { projectInstructions: input.instructions }),
+              ...(input.memory === undefined ? {} : { projectMemory: input.memory }),
+              ...(input.paused === undefined ? {} : { projectPaused: input.paused }),
             };
             // A cleared project default inherits the machine's setting again.
             if (input.defaultModelSelection === null) delete entry.defaultModelSelection;

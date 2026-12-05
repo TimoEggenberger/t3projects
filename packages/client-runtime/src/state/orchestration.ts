@@ -232,6 +232,13 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       completeWhen: (result) => result.complete !== false,
       idleTtlMs: 0,
     }),
+    // Token totals change with every turn; read them fresh when the settings section opens.
+    projectUsage: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:orchestration:project-usage",
+      tag: ORCHESTRATION_V2_WS_METHODS.getProjectUsage,
+      staleTimeMs: 0,
+      idleTtlMs: 0,
+    }),
     threadSearch: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:orchestration:thread-search",
       tag: ORCHESTRATION_V2_WS_METHODS.searchThreads,

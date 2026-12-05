@@ -249,7 +249,7 @@ describe("omitOlderSettledShells", () => {
   const omit = (threads: ReadonlyArray<OrchestrationV2ThreadShell>) =>
     omitOlderSettledShells({ threads, snapshotSequence: 7, now });
 
-  it("keeps the 25 newest settled threads and counts the rest per project", () => {
+  it("keeps the 25 newest settled threads and older project coordinators", () => {
     const sideChat = row("side-chat", 0, {
       lineage: {
         parentThreadId: ThreadId.make("new-0"),
@@ -262,19 +262,25 @@ describe("omitOlderSettledShells", () => {
       ...newest,
       sideChat,
       row("old", 30),
+      row("t3projects:project-a", 35),
+      row("launched-by-coordinator", 36, {
+        launchedByThreadId: ThreadId.make("t3projects:project-a"),
+      }),
       row("b-old", 40),
       row("unsettled", null),
     ]);
     expect(result.threads.map((thread) => thread.id)).toEqual([
       ...newest.map((thread) => thread.id),
       "side-chat",
+      "t3projects:project-a",
+      "launched-by-coordinator",
       "unsettled",
     ]);
     expect(result.olderSettled).toEqual({
       before: DateTime.formatIso(DateTime.makeUnsafe(100 * DAY - 2.4 * DAY)),
       asOfSequence: 7,
       counts: [
-        { projectId: "project-a", count: 1 },
+        { projectId: "project-a", count: 3 },
         { projectId: "project-b", count: 1 },
       ],
     });

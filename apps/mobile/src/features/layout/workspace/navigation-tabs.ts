@@ -20,6 +20,7 @@ export const WORKSPACE_TAB_LABELS = {
   ...NAVIGATION_TAB_LABELS,
   ...(Platform.OS === "ios"
     ? {
+        projects: msg("Projects", { $context: "navigation tab, list of coordinated projects" }),
         threads: msg("Chats", { $context: "navigation tab, list of chat threads" }),
         pullRequests: msg("PRs", { $context: "navigation tab, pull requests" }),
       }
@@ -27,6 +28,7 @@ export const WORKSPACE_TAB_LABELS = {
 };
 
 export const NAVIGATION_TAB_ICONS = {
+  projects: "square.grid.2x2",
   threads: "text.bubble",
   pullRequests: PullRequestGlyph.pullRequest,
   issues: "git.issue",

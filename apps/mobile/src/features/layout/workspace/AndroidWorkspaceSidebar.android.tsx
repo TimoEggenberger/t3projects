@@ -20,6 +20,7 @@ import { useAndroidWorkspaceRoot } from "./AndroidWorkspaceTabsProvider";
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
 import { WorkspaceTabPanes } from "./WorkspaceTabPanes";
 import { WorkspaceThreadSidebar } from "./WorkspaceThreadSidebar";
+import { ProjectsScreen } from "../../projects/ProjectsScreen";
 import { WorkspaceAppBarScope } from "../../../components/ui/WorkspaceAppBar.android";
 
 /** The Home route in the sidebar column: the selected tab's list. */
@@ -47,7 +48,11 @@ export function AndroidWorkspaceSidebar() {
         tabs={NAVIGATION_TAB_ORDER}
         selected={workspace.state.selectedTab}
         renderTab={(tab) =>
-          tab === "threads" ? (
+          tab === "projects" ? (
+            <View className="flex-1 bg-screen">
+              <ProjectsScreen />
+            </View>
+          ) : tab === "threads" ? (
             <AndroidHomeFabLayout sidebar disabled={coveredByPage} onStartNewTask={startNewTask}>
               <WorkspaceThreadSidebar />
             </AndroidHomeFabLayout>

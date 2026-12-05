@@ -16,6 +16,7 @@ import { HomeRouteScreen } from "../../home/HomeRouteScreen";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
 import { ListSearchToolbar } from "./ListSearchToolbar.android";
 import { IssuesScreen } from "../../issues/IssuesScreen";
+import { ProjectsScreen } from "../../projects/ProjectsScreen";
 import { useAdaptiveWorkspaceLayout } from "../AdaptiveWorkspaceLayout";
 import { WorkspaceSettledContentWidthContext } from "../workspace-content-width";
 import { AndroidWorkspaceNavigation, FloatingWorkspaceTabs } from "./AndroidWorkspaceNavigation";
@@ -96,7 +97,9 @@ function WorkspaceRoot() {
                 tabs={TABS}
                 selected={tab}
                 renderTab={(tab) =>
-                  tab === "threads" ? (
+                  tab === "projects" ? (
+                    <ProjectsScreen />
+                  ) : tab === "threads" ? (
                     <HomeRouteScreen />
                   ) : tab === "usage" || tab === "workflows" ? (
                     <WorkspacePageFrame width={workspacePageWidth ?? null}>

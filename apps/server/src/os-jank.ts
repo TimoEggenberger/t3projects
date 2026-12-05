@@ -293,7 +293,8 @@ export const expandHomePath = Effect.fn(function* (input: string) {
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+    // A separate home from T3 Code, so an installed T3 Code never shares its database.
+    return join(yield* HostProcess.HomeDirectory, ".t3projects");
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

@@ -12,6 +12,17 @@ Use the **"Applying settings for …"** selector at the top of Settings (web/des
 - Click the **layers icon** beside a server setting to inspect its inheritance chain, jump to overriding projects, or **Reset all** back to the environment default.
 - **Per-project providers**: With a project selected in **Settings → Providers**, toggling a provider enables or disables it for that project only (in either direction). Running turns finish; no new turns start on a disabled provider.
 
+## Coordinator and project context
+
+Open **Project settings** from the coordinator chat to edit the checkout that runs it. On iOS and
+Android, the same fields live under **Settings → Coordinator** and in the bar above a coordinator's
+chat; see [Projects on your phone](./projects-mobile.md).
+
+- Set a goal and choose the coordinator model. When the coordinator inherits its model, it uses the model for new threads.
+- Save project instructions and memory to give new agent sessions the same rules and decisions. Use **Restart** under **Advanced** to archive the current coordinator chat and start a fresh one with the updated context.
+- **Pause** under **Advanced** stops active work on the checkout and blocks new runs there until you resume.
+- **Usage** shows the tokens each thread reported. Under **Coordinator**, turn off **Notify when threads finish** to keep alerts that need your attention, or turn off all notifications for the project on this device.
+
 ## Pin and archive projects
 
 - **Pin**: Pinned projects sort first in project pickers, the command palette, the sidebar filter, and mobile (`mod+shift+p` on a highlighted row, or **Settings → Projects**).

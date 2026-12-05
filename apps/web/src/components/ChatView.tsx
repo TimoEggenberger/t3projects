@@ -2,6 +2,8 @@ import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
+import { ProjectThreadBar } from "./projects/ProjectThreadBar";
+import { isProjectCoordinator } from "@t3tools/contracts";
 import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
@@ -255,6 +257,7 @@ import { getTerminalFocusOwner } from "../lib/terminalFocus";
 import { draftModelSelectionApplies, threadHasStarted } from "../lib/chatThreadActions";
 import {
   deriveLogicalProjectKeyFromSettings,
+  derivePhysicalProjectKey,
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import {
@@ -1112,6 +1115,16 @@ export default function ChatView(props: ChatViewProps) {
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
+  const coordinatorView =
+    !embedded &&
+    serverThread !== null &&
+    isProjectCoordinator(serverThread.projectId, serverThread.id);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- initializes the saved panel layout on entering a coordinator in an inline layout
+  useEffect(() => {
+    if (coordinatorView && activeThreadRef && !prefersPlanSidebarSheet) {
+      useRightPanelStore.getState().initializeProjectThreads(activeThreadRef);
+    }
+  }, [activeThreadRef, coordinatorView, prefersPlanSidebarSheet]);
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,
   );
@@ -2565,6 +2578,7 @@ export default function ChatView(props: ChatViewProps) {
     addFilesSurfaceStable,
     addPullRequestSurfaceStable,
     addPullRequestsSurfaceStable,
+    addProjectThreadsSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
     createBrowserSurface,
@@ -2580,6 +2594,7 @@ export default function ChatView(props: ChatViewProps) {
     shortcuts: rightPanelShortcuts,
   } = useRightPanelActions({
     activeThreadRef,
+    coordinatorView,
     activeProject,
     activeRightPanelSurface,
     activePreviewState,
@@ -3076,7 +3091,7 @@ export default function ChatView(props: ChatViewProps) {
         : serverConfig === null
           ? gt("Side chats are not ready yet. Try again in a moment.")
           : serverConfig.environment.capabilities.sideChats !== true
-            ? gt("Update this environment's T3 Code server to use side chats.")
+            ? gt("Update this environment's T3Projects server to use side chats.")
             : sideChatsOffered && !isServerThread
               ? gt("Side chats start after the first message.")
               : sideChat.available &&
@@ -3645,6 +3660,25 @@ export default function ChatView(props: ChatViewProps) {
             />
           </header>
         )}
+
+        {coordinatorView ? (
+          <ProjectThreadBar
+            project={activeProject ?? null}
+            settingsSearch={
+              activeProject
+                ? {
+                    project: deriveLogicalProjectKeyFromSettings(
+                      activeProject,
+                      projectGroupingSettings,
+                    ),
+                    machine: activeProject.environmentId,
+                    checkout: derivePhysicalProjectKey(activeProject),
+                  }
+                : null
+            }
+            paused={activeProjectSettings.settings.projectPaused}
+          />
+        ) : null}
 
         <div className="relative flex min-h-0 min-w-0 flex-1">
           <ThreadFindCanvas
@@ -4279,6 +4313,7 @@ export default function ChatView(props: ChatViewProps) {
           sheet={shouldUsePlanSidebarSheet}
           workspaceLayoutElement={workspaceLayoutElement}
           widthStorageKey={`t3code:preview-panel-width:${activeThreadKey}`}
+          defaultWidth={coordinatorView ? 400 : undefined}
           sheetAnimationDurationMs={panelAnimationsActive ? panelAnimationDurationMs : 0}
           onCloseSheet={closePreviewPanelStable}
           open={rightPanelOpen}
@@ -4327,6 +4362,12 @@ export default function ChatView(props: ChatViewProps) {
           onAddFiles={addFilesSurfaceStable}
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
+          onAddProjectThreads={
+            coordinatorView &&
+            !rightPanelState.surfaces.some((surface) => surface.kind === "project-threads")
+              ? addProjectThreadsSurfaceStable
+              : undefined
+          }
           onAddDevice={addDeviceSurfaceStable}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
           browserAvailable={canOperatePreview && browserAvailable}

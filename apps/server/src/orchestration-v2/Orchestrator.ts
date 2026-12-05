@@ -4,8 +4,9 @@ import type {
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
   OrchestrationV2ThreadHistoryPage,
-  ProjectId,
+  OrchestrationV2ProjectUsage,
 } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts";
 import {
   latestExecutedRun,
   latestRootProviderFailure,
@@ -30,6 +31,7 @@ import {
   isCompactionCommandMessage,
   isDeliveredProviderTurn,
   isOrchestrationV2WorkActive,
+  isProjectCoordinator,
   isProviderNativeSubagentThread,
   MessageId,
   type NodeId,
@@ -186,6 +188,7 @@ import {
   narrowToCeiling,
   type RuntimeModeCeiling,
   runtimeModeCeilingRefusal,
+  threadsStartingRuns,
   threadsStartingWork,
 } from "./DispatchModeLimit.ts";
 import {
@@ -233,6 +236,7 @@ import {
 import { planThreadDeletion } from "./ThreadDeletion.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
+import { hasPausedProject, resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
 const isMessageQuestionAnswer = Schema.is(
   Schema.Union([TrimmedNonEmptyString, Schema.NonEmptyArray(TrimmedNonEmptyString)]),
@@ -366,6 +370,19 @@ export class OrchestratorRuntimeModeAboveCeilingError extends Schema.TaggedError
   }
 }
 
+export class OrchestratorProjectPausedError extends Schema.TaggedError<OrchestratorProjectPausedError>()(
+  "OrchestratorProjectPausedError",
+  {
+    commandId: CommandId,
+    threadId: ThreadId,
+    projectId: ProjectId,
+  },
+) {
+  override get message(): string {
+    return "This project is paused. Resume it in its project settings to start work.";
+  }
+}
+
 export class OrchestratorCommandPreviouslyRejectedError extends Schema.TaggedError<OrchestratorCommandPreviouslyRejectedError>()(
   "OrchestratorCommandPreviouslyRejectedError",
   {
@@ -406,6 +423,7 @@ export const OrchestratorV2Error = Schema.Union([
   OrchestratorThreadAboveModeLimitError,
   OrchestratorProviderSelectionBusyError,
   OrchestratorRuntimeModeAboveCeilingError,
+  OrchestratorProjectPausedError,
 ]);
 export type OrchestratorV2Error = typeof OrchestratorV2Error.Type;
 
@@ -563,6 +581,9 @@ export interface OrchestratorV2Shape {
   readonly getThreadTitles: (
     threadIds: ReadonlyArray<ThreadId>,
   ) => Effect.Effect<Record<ThreadId, string>, OrchestratorV2Error>;
+  readonly getProjectUsage: (
+    projectId: ProjectId,
+  ) => Effect.Effect<OrchestrationV2ProjectUsage, OrchestratorV2Error>;
   readonly getThreadEventSequence: (
     threadId: ThreadId,
   ) => Effect.Effect<number, OrchestratorV2Error>;
@@ -4210,6 +4231,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...(command.linkOrigin === undefined || command.delegatedFrom === undefined
         ? {}
         : { delegatedFrom: command.delegatedFrom }),
+      ...(command.launchedByThreadId === undefined
+        ? {}
+        : { launchedByThreadId: command.launchedByThreadId }),
       ...(command.workflowRun === undefined ? {} : { workflowRun: command.workflowRun }),
       lineage: {
         parentThreadId: null,
@@ -4700,6 +4724,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         commandId: command.commandId,
         commandType: command.type,
         cause: `Thread ${command.threadId} is not archived.`,
+      });
+    }
+    if (
+      (command.type === "thread.settle" || command.type === "thread.auto-settle.set") &&
+      isProjectCoordinator(thread.projectId, thread.id)
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Project coordinator threads stay active.",
       });
     }
     if (
@@ -6226,6 +6260,30 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...runtimeModeCeiling,
     });
   });
+
+  // Pausing a project blocks new work in it from every client, task and recovery alike.
+  const refuseInPausedProject = Effect.fn("orchestrationV2.dispatch.refuseInPausedProject")(
+    function* (
+      command: OrchestrationV2ServerCommand,
+      events: ReadonlyArray<OrchestrationV2DomainEvent>,
+    ) {
+      const starting = threadsStartingRuns(events);
+      if (starting.size === 0) return;
+      const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
+      if (!hasPausedProject(settings)) return;
+      for (const [threadId, createdProjectId] of starting) {
+        const projectId = createdProjectId ?? (yield* findThread(threadId))?.projectId;
+        if (projectId === undefined) continue;
+        if (resolveProjectSettings(settings, projectId).settings.projectPaused) {
+          return yield* new OrchestratorProjectPausedError({
+            commandId: command.commandId,
+            threadId,
+            projectId,
+          });
+        }
+      }
+    },
+  );
 
   const dispatchThreadFork = Effect.fn("orchestrationV2.dispatch.threadFork")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "thread.fork" }>,
@@ -16790,6 +16848,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     const plan = yield* dispatchOnce(command, sideChatIds).pipe(
       Effect.tap((planned) => refuseAboveRuntimeModeCeiling(command, planned.events)),
+      Effect.tap((planned) => refuseInPausedProject(command, planned.events)),
       Effect.filterOrFail(
         (planned) =>
           planned.events.length > 0 ||
@@ -16817,7 +16876,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           // Refusals depend on modes the user can change; a recorded rejection would block the retry.
           if (
             cause._tag === "OrchestratorThreadAboveModeLimitError" ||
-            cause._tag === "OrchestratorRuntimeModeAboveCeilingError"
+            cause._tag === "OrchestratorRuntimeModeAboveCeilingError" ||
+            cause._tag === "OrchestratorProjectPausedError"
           ) {
             return yield* cause;
           }
@@ -17830,6 +17890,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }),
     getThreadTitles: Effect.fn("OrchestratorV2.getThreadTitles")(function (threadIds) {
       return projectionStore.getThreadTitles(threadIds).pipe(Effect.mapError(shellProjectionError));
+    }),
+    getProjectUsage: Effect.fn("OrchestratorV2.getProjectUsage")(function (projectId) {
+      return projectionStore.getProjectUsage(projectId).pipe(Effect.mapError(shellProjectionError));
     }),
     getThreadEventSequence: Effect.fn("OrchestratorV2.getThreadEventSequence")(function (threadId) {
       return eventSink

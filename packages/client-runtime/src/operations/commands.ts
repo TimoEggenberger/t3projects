@@ -84,6 +84,8 @@ export interface UpdateProjectInput extends CommandMetadata {
   readonly untrackFolders?: ReadonlyArray<string>;
   readonly pinned?: boolean;
   readonly archived?: boolean;
+  /** Stops the project's running threads and holds new work until set back to false. */
+  readonly paused?: boolean;
 }
 
 export interface DeleteProjectInput extends CommandMetadata {
@@ -489,6 +491,7 @@ export const updateProject = Effect.fn("EnvironmentCommands.updateProject")(func
     ...(input.untrackFolders === undefined ? {} : { untrackFolders: input.untrackFolders }),
     ...(input.pinned === undefined ? {} : { pinned: input.pinned }),
     ...(input.archived === undefined ? {} : { archived: input.archived }),
+    ...(input.paused === undefined ? {} : { paused: input.paused }),
   });
 });
 

@@ -1,6 +1,11 @@
 import type { AgentFeedbackMode } from "@t3tools/contracts";
 import type { V2TurnStartParams__AdditionalContextEntry } from "effect-codex-app-server/schema";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import type { ProviderAdapterV2RuntimePolicy } from "@t3tools/provider-core/server/ProviderAdapter";
+import {
+  buildProjectInstructions,
+  buildRuntimeInstructions,
+  splitByBytes,
+} from "@t3tools/provider-core/server/runtimeInstructions";
 
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
@@ -59,4 +64,32 @@ export function buildCodexAdditionalContext(
     },
     ...(tools ? { t3_code_tools: { kind: "application", value: tools } } : {}),
   };
+}
+
+/**
+ * The project's instructions and memory, split under Codex's per-entry cap. Memory is
+ * agent-written, so it goes as quoted input rather than developer instructions.
+ */
+export function buildCodexProjectContext(
+  runtimePolicy: Pick<ProviderAdapterV2RuntimePolicy, "project">,
+): Record<string, V2TurnStartParams__AdditionalContextEntry> | undefined {
+  const { instructions, memory } = buildProjectInstructions(runtimePolicy);
+  const entries = [
+    ...splitByBytes(instructions, CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES).map((value) => ({
+      kind: "application" as const,
+      value,
+    })),
+    ...splitByBytes(memory, CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES).map((value) => ({
+      kind: "untrusted" as const,
+      value,
+    })),
+  ];
+  return entries.length === 0
+    ? undefined
+    : Object.fromEntries(
+        entries.map((entry, index) => [
+          `t3_code_project_${String(index + 1).padStart(2, "0")}`,
+          entry,
+        ]),
+      );
 }

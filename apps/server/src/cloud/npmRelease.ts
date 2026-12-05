@@ -28,6 +28,11 @@ const decodeError = Schema.decodeUnknownOption(
 );
 const decodeInput = Schema.decodeUnknownEffect(ServerNpmReleaseInput);
 
+/** T3Projects publishes no npm releases; it updates from its git repository. */
+export const FORK_RELEASES_ON_NPM: boolean = false;
+export const FORK_UPDATE_REASON =
+  "T3Projects does not publish npm releases. Update it with `git pull` in your checkout, then rebuild.";
+
 export class NpmRelease extends Context.Service<
   NpmRelease,
   {
