@@ -10446,8 +10446,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
+        "other": [["count"], " 个线程需要你"]
       }
     ]
   ],
@@ -10456,8 +10455,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worker"],
-        "other": [["count"], " workers"]
+        "other": [["count"], " 个线程"]
       }
     ]
   ],
@@ -11063,7 +11061,7 @@
   "9a7160012020a576": "记忆",
   "d24add34cf57471d": "智能体为后续线程保留的笔记：决策、要求和注意事项。可以让项目中的任意线程记住或忘记某事。",
   "d5fc1134761d8fc4": "尚未保存任何内容。",
-  "2a8ddc1f137f1a0c": [["used"], " of ", ["max"], " characters"],
+  "2a8ddc1f137f1a0c": [["used"], "/", ["max"], " 个字符"],
   "8da2cb2319c96a81": "放弃",
   "5b25871c74a19e51": "用上方的筛选选择一个项目，即可编辑它的协调者所收到的内容。",
   "29a061fbe49d10e2": "更新项目失败",

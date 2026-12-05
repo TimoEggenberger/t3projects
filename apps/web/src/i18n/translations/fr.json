@@ -7030,7 +7030,7 @@
   "fb8a1e48976d91c6": "Tous les dépôts",
   "b05ec52a0eda3bc3": "vs",
   "9c21691ac8882b97": "Branche",
-  "b829a31946e29c7d": "Remote",
+  "b829a31946e29c7d": "Distant",
   "9cc4c84be333328c": "Aucune ref correspondante.",
   "98ff214e63fcf542": "Automatique",
   "e5463739226a8465": "Distant uniquement",
@@ -7331,7 +7331,7 @@
   "2c9f15303f6643dd": "Fournisseur",
   "662ee5f0f9e31760": "Visibilité",
   "18c4c0ec6803e392": "Avancé",
-  "3c6d1caef66f3135": "Remote",
+  "3c6d1caef66f3135": "Distant",
   "3309a41a16389eaa": "Protocole",
   "52f7c129588fb5af": [
     "Publication du dépôt sur ",
@@ -15315,7 +15315,7 @@
     ],
     ", son code peut donc différer. Les commits locaux ou le travail non commité maintiennent une extraction là où elle est."
   ],
-  "c16daa997ef15f38": "Merge",
+  "c16daa997ef15f38": "Fusionner",
   "6cc017d9a8cb9ab3": "Squash and merge",
   "04d5b11def8ab0fe": "Rebase and merge",
   "861dd46ff249853c": "Fusion fast-forward",
@@ -17883,12 +17883,16 @@
   "d5fc1134761d8fc4": "Rien d’enregistré pour l’instant.",
   "2977f1c446403c06": "Effacer la mémoire du projet",
   "078351ba83429dbb": "Mixte. Le texte que vous enregistrez ici s’applique à toutes les cibles sélectionnées.",
-  "aa74b3ad9382d82b": ["Token use in ", ["environment"], ". Choose an environment to see another."],
+  "aa74b3ad9382d82b": [
+    "Utilisation des jetons dans ",
+    ["environment"],
+    ". Choisissez un environnement pour en voir un autre."
+  ],
   "8b48e032105eaf30": "Utilisation des jetons par fil, telle que les fournisseurs l’ont signalée.",
   "c65483bd1e559270": "Impossible de charger l’utilisation.",
   "ee01a488c3181a26": "Chargement de l’utilisation…",
   "8725bc5fc2749c4a": "Aucune utilisation de jetons signalée pour l’instant.",
-  "3c9c9eca1f338644": [["share"], " of it went to the coordinator conversation."],
+  "3c9c9eca1f338644": [["share"], " est allé à la conversation du coordinateur."],
   "2c2b437431e4cd1d": "Aucun fournisseur disponible",
   "6848686ec40ee487": "Mettre en pause",
   "bd90fd96c98e9c6f": "Redémarrer",
@@ -17897,13 +17901,13 @@
       "i": 1,
       "v": "v"
     },
-    " of ",
+    " sur ",
     {
       "i": 2,
       "v": "v"
     },
     " ",
-    "characters"
+    "caractères"
   ],
   "97585565390197f6": "Abandonner",
   "9e0e71048f2e77ca": "Archivé",
@@ -17912,13 +17916,13 @@
       "i": 1,
       "v": "v"
     },
-    " in ·",
+    " entrée ·",
     " ",
     {
       "i": 2,
       "v": "v"
     },
-    " out"
+    " sortie"
   ],
   "7802c1a28d81ded4": "Ce fournisseur n’est pas disponible dans cet environnement.",
   "ac497701853768ee": [["provider"], " est désactivé."],
@@ -21026,7 +21030,7 @@
   "6c454ad3dfb0f8f3": "Réflexion",
   "3b240ec4e6df5717": "Désactivé",
   "a520461deea14bce": "Minimal",
-  "9c53bd6985434b6b": "Build",
+  "9c53bd6985434b6b": "Compiler",
   "6ed51e90d2c55baf": "Forfait",
   "9e38d44d094d1f21": ["L’option ", ["position"], " nécessite un ID."],
   "83a7ec0c25191300": ["Option ", ["position"], " : l’ID « ", ["id"], " » est utilisé deux fois."],

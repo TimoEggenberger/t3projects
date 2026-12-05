@@ -8430,7 +8430,7 @@
     ]
   ],
   "a338ec1b5745c745": [["count"], "s"],
-  "416268289fa2ef0f": [["count"], "m"],
+  "416268289fa2ef0f": [["count"], " min"],
   "87bf9917a9349f91": [["hours"], " godz. ", ["minutes"], " min"],
   "16fdda75ed209332": "Środowisko nie ma sesji.",
   "73697a9ce78c8797": "Środowisko źródłowe nie jest połączone.",
@@ -12381,8 +12381,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
+        "one": [["count"], " wątek czeka na Ciebie"],
+        "few": [["count"], " wątki czekają na Ciebie"],
+        "many": [["count"], " wątków czeka na Ciebie"],
+        "other": [["count"], " wątku czeka na Ciebie"]
       }
     ]
   ],
@@ -12391,8 +12393,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worker"],
-        "other": [["count"], " workers"]
+        "one": [["count"], " wątek"],
+        "few": [["count"], " wątki"],
+        "many": [["count"], " wątków"],
+        "other": [["count"], " wątku"]
       }
     ]
   ],
@@ -13075,7 +13079,7 @@
   "9a7160012020a576": "Pamięć",
   "d24add34cf57471d": "Notatki, które agenci zachowują dla późniejszych wątków: decyzje, wymagania i pułapki. Poproś dowolny wątek w projekcie, aby coś zapamiętał lub zapomniał.",
   "d5fc1134761d8fc4": "Nic jeszcze nie zapisano.",
-  "2a8ddc1f137f1a0c": [["used"], " of ", ["max"], " characters"],
+  "2a8ddc1f137f1a0c": [["used"], " z ", ["max"], " znaków"],
   "8da2cb2319c96a81": "Porzuć",
   "5b25871c74a19e51": "Wybierz projekt filtrem powyżej, aby edytować to, co otrzymuje jego koordynator.",
   "29a061fbe49d10e2": "Nie udało się zaktualizować projektu",

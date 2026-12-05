@@ -4024,8 +4024,8 @@
     ]
   ],
   "a338ec1b5745c745": [["count"], "s"],
-  "416268289fa2ef0f": [["count"], "m"],
-  "87bf9917a9349f91": [["hours"], "h ", ["minutes"], "m"],
+  "416268289fa2ef0f": [["count"], " min"],
+  "87bf9917a9349f91": [["hours"], " godz. ", ["minutes"], " min"],
   "16fdda75ed209332": "Środowisko nie ma sesji.",
   "73697a9ce78c8797": "Środowisko źródłowe nie jest połączone.",
   "a4737907fab5726a": "Folder wątków bez projektu nie dotarł jeszcze na to urządzenie. Spróbuj ponownie.",
@@ -4395,9 +4395,9 @@
   "504971142f6036b6": "W przyszłym tygodniu",
   "cba52a6b34d8905d": "Bezterminowo",
   "2f6c81d757321d23": "teraz",
-  "8d962e28492f3fd6": [["minutes"], "m"],
-  "410d2dafa1c24692": [["hours"], "h"],
-  "82e06f1c9780e8ed": [["days"], "d"],
+  "8d962e28492f3fd6": [["minutes"], " min"],
+  "410d2dafa1c24692": [["hours"], " godz."],
+  "82e06f1c9780e8ed": [["days"], " dni"],
   "758efd84eae21704": [
     [
       "kind",
@@ -6419,9 +6419,9 @@
   "26916b8f5cd2d44b": "Szablon e-maila",
   "06b52c7c27f85367": "Szablon Slack",
   "a9fc75232c0c5868": [["ms"], "ms"],
-  "e52d745db2bfc09c": [["minutes"], "m ", ["seconds"], "s"],
-  "69643c4709fff61e": [["hours"], "h ", ["minutes"], "m ", ["seconds"], "s"],
-  "49be54dbb30869ff": [["hours"], "h ", ["seconds"], "s"],
+  "e52d745db2bfc09c": [["minutes"], " min ", ["seconds"], " s"],
+  "69643c4709fff61e": [["hours"], " godz. ", ["minutes"], " min ", ["seconds"], " s"],
+  "49be54dbb30869ff": [["hours"], " godz. ", ["seconds"], " s"],
   "a0617ef433010e57": "PR",
   "419f0d628cf40808": "Gałąź",
   "ade9e61c4ba82bd0": "Projekt",
@@ -6649,7 +6649,7 @@
     "."
   ],
   "ae26cde57e70ff51": [["source"], ": Nie zgłoszono żadnych kont."],
-  "b8b564f4038a8c82": [["days"], "d ", ["hours"], "h"],
+  "b8b564f4038a8c82": [["days"], " dni ", ["hours"], " godz."],
   "f721d8b0131c9d36": [["label"], " · pozostało ", ["count"], " · wygasa za ", ["expires"]],
   "14ee7ef93475b6cf": [["label"], " · pozostało ", ["count"]],
   "f9caec72d5132aad": "Użycie",
@@ -6914,9 +6914,9 @@
   "c93553a31cf568c7": ["wczoraj o ", ["time"]],
   "268dae0b09025f0b": ["jutro o ", ["time"]],
   "8f8ba5038bf094fa": [["count"], "s"],
-  "a97d902d2ae15d65": [["count"], "m"],
-  "0cb3ef0a31d378bd": [["count"], "h"],
-  "1c5bbc27975de5fd": [["count"], "d"],
+  "a97d902d2ae15d65": [["count"], " min"],
+  "0cb3ef0a31d378bd": [["count"], " godz."],
+  "1c5bbc27975de5fd": [["count"], " dni"],
   "b14f3ea04823081f": "właśnie teraz",
   "e8218ab1e3f848fe": [["count"], "m temu"],
   "2ca22ce96f00d9a1": [["count"], "h temu"],
@@ -10276,10 +10276,10 @@
   "08570ee0982df89d": "Parowanie...",
   "3bbae7c96b6cbfc3": "Otwórz aplikację",
   "4ece402ab42212cd": [["seconds"], "s"],
-  "8e4c1631604e90ae": [["minutes"], "m ", ["seconds"], "s"],
-  "bd43ef78050fc7b2": [["hours"], "h ", ["minutes"], "m"],
-  "d982aa7a55f924d6": [["minutes"], "m"],
-  "288031dec53431e0": [["hours"], "h"],
+  "8e4c1631604e90ae": [["minutes"], " min ", ["seconds"], " s"],
+  "bd43ef78050fc7b2": [["hours"], " godz. ", ["minutes"], " min"],
+  "d982aa7a55f924d6": [["minutes"], " min"],
+  "288031dec53431e0": [["hours"], " godz."],
   "f1a84eb2e1519fa6": [
     [
       "count",
@@ -19228,12 +19228,16 @@
   "d5fc1134761d8fc4": "Nic jeszcze nie zapisano.",
   "2977f1c446403c06": "Wyczyść pamięć projektu",
   "078351ba83429dbb": "Mieszane. Tekst zapisany tutaj zostanie zastosowany do wszystkich wybranych miejsc.",
-  "aa74b3ad9382d82b": ["Token use in ", ["environment"], ". Choose an environment to see another."],
+  "aa74b3ad9382d82b": [
+    "Zużycie tokenów w ",
+    ["environment"],
+    ". Wybierz środowisko, aby zobaczyć inne."
+  ],
   "8b48e032105eaf30": "Zużycie tokenów według wątków, tak jak zgłosili je dostawcy.",
   "c65483bd1e559270": "Nie udało się wczytać zużycia.",
   "ee01a488c3181a26": "Wczytywanie zużycia…",
   "8725bc5fc2749c4a": "Brak zgłoszonego zużycia tokenów.",
-  "3c9c9eca1f338644": [["share"], " of it went to the coordinator conversation."],
+  "3c9c9eca1f338644": [["share"], " z tego przypadło na rozmowę koordynatora."],
   "2c2b437431e4cd1d": "Brak dostępnych dostawców",
   "6848686ec40ee487": "Wstrzymaj",
   "bd90fd96c98e9c6f": "Uruchom ponownie",
@@ -19242,13 +19246,13 @@
       "i": 1,
       "v": "v"
     },
-    " of ",
+    " z ",
     {
       "i": 2,
       "v": "v"
     },
     " ",
-    "characters"
+    "znaków"
   ],
   "97585565390197f6": "Odrzuć",
   "9e0e71048f2e77ca": "Zarchiwizowane",
@@ -19257,13 +19261,13 @@
       "i": 1,
       "v": "v"
     },
-    " in ·",
+    " wej. ·",
     " ",
     {
       "i": 2,
       "v": "v"
     },
-    " out"
+    " wyj."
   ],
   "7802c1a28d81ded4": "Ten dostawca nie jest dostępny w tym środowisku.",
   "ac497701853768ee": [["provider"], " jest wyłączony."],
@@ -23845,7 +23849,7 @@
   "28b61d66af6934a2": "Odczyt cache",
   "8a51da6d48b38844": "Zapis cache",
   "0d0ebe731397aaf5": "Wyjście",
-  "d1d1a52cef61e4ec": "Standard",
+  "d1d1a52cef61e4ec": "Standardowe",
   "713e62905a105d79": "Szybki",
   "b451c62a2d45932a": "Ultra szybki",
   "f8bfe6b9e3a7d662": [
@@ -23929,7 +23933,7 @@
   "929542200fbf35bf": "Filtruj",
   "6ab17ee6d574224b": "Filtruj uruchomienia",
   "d3f471b112c784d1": "Filtruj pytania",
-  "7a14fd27fb7d2023": "Workflow",
+  "7a14fd27fb7d2023": "Przepływ pracy",
   "1f234f546c8cb9d5": "Wszystkie workflowy",
   "1678039af0cea7ea": "Rodzaj pytania",
   "543a3951db444a35": "Wszystkie rodzaje",

@@ -17797,12 +17797,12 @@
   "d5fc1134761d8fc4": "Todavía no hay nada guardado.",
   "2977f1c446403c06": "Borrar la memoria del proyecto",
   "078351ba83429dbb": "Mixto. El texto que guardes aquí se aplica a todos los destinos seleccionados.",
-  "aa74b3ad9382d82b": ["Token use in ", ["environment"], ". Choose an environment to see another."],
+  "aa74b3ad9382d82b": ["Uso de tokens en ", ["environment"], ". Elige un entorno para ver otro."],
   "8b48e032105eaf30": "Uso de tokens por hilo, según lo informaron los proveedores.",
   "c65483bd1e559270": "No se pudo cargar el uso.",
   "ee01a488c3181a26": "Cargando el uso…",
   "8725bc5fc2749c4a": "Todavía no hay uso de tokens informado.",
-  "3c9c9eca1f338644": [["share"], " of it went to the coordinator conversation."],
+  "3c9c9eca1f338644": ["El ", ["share"], " fue a la conversación del coordinador."],
   "2c2b437431e4cd1d": "No hay proveedores disponibles",
   "6848686ec40ee487": "Pausar",
   "bd90fd96c98e9c6f": "Reiniciar",
@@ -17811,13 +17811,13 @@
       "i": 1,
       "v": "v"
     },
-    " of ",
+    " de ",
     {
       "i": 2,
       "v": "v"
     },
     " ",
-    "characters"
+    "caracteres"
   ],
   "97585565390197f6": "Descartar",
   "9e0e71048f2e77ca": "Archivado",
@@ -17826,13 +17826,13 @@
       "i": 1,
       "v": "v"
     },
-    " in ·",
+    " entrada ·",
     " ",
     {
       "i": 2,
       "v": "v"
     },
-    " out"
+    " salida"
   ],
   "7802c1a28d81ded4": "Este proveedor no está disponible en este entorno.",
   "ac497701853768ee": [["provider"], " está desactivado."],
@@ -20900,7 +20900,7 @@
   "6c454ad3dfb0f8f3": "Razonamiento",
   "3b240ec4e6df5717": "Desactivado",
   "a520461deea14bce": "Mínimo",
-  "9c53bd6985434b6b": "Build",
+  "9c53bd6985434b6b": "Compilar",
   "6ed51e90d2c55baf": "Plan",
   "9e38d44d094d1f21": ["La opción ", ["position"], " necesita un ID."],
   "83a7ec0c25191300": ["Opción ", ["position"], ": el ID \"", ["id"], "\" se usa dos veces."],

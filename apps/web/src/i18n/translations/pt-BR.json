@@ -15277,7 +15277,7 @@
     ],
     ", então o código pode ser diferente. Commits locais ou trabalho sem commit mantêm um checkout onde ele está."
   ],
-  "c16daa997ef15f38": "Merge",
+  "c16daa997ef15f38": "Mesclar",
   "6cc017d9a8cb9ab3": "Squash e merge",
   "04d5b11def8ab0fe": "Rebase e merge",
   "861dd46ff249853c": "Merge fast-forward",
@@ -17830,12 +17830,16 @@
   "d5fc1134761d8fc4": "Nada salvo ainda.",
   "2977f1c446403c06": "Limpar a memória do projeto",
   "078351ba83429dbb": "Misto. O texto que você salvar aqui vale para todos os destinos selecionados.",
-  "aa74b3ad9382d82b": ["Token use in ", ["environment"], ". Choose an environment to see another."],
+  "aa74b3ad9382d82b": [
+    "Uso de tokens em ",
+    ["environment"],
+    ". Escolha um ambiente para ver outro."
+  ],
   "8b48e032105eaf30": "Uso de tokens por thread, conforme informado pelos provedores.",
   "c65483bd1e559270": "Não foi possível carregar o uso.",
   "ee01a488c3181a26": "Carregando o uso…",
   "8725bc5fc2749c4a": "Ainda não há uso de tokens informado.",
-  "3c9c9eca1f338644": [["share"], " of it went to the coordinator conversation."],
+  "3c9c9eca1f338644": [["share"], " disso foi para a conversa do coordenador."],
   "2c2b437431e4cd1d": "Nenhum provedor disponível",
   "6848686ec40ee487": "Pausar",
   "bd90fd96c98e9c6f": "Reiniciar",
@@ -17844,13 +17848,13 @@
       "i": 1,
       "v": "v"
     },
-    " of ",
+    " de ",
     {
       "i": 2,
       "v": "v"
     },
     " ",
-    "characters"
+    "caracteres"
   ],
   "97585565390197f6": "Descartar",
   "9e0e71048f2e77ca": "Arquivado",
@@ -17859,13 +17863,13 @@
       "i": 1,
       "v": "v"
     },
-    " in ·",
+    " entrada ·",
     " ",
     {
       "i": 2,
       "v": "v"
     },
-    " out"
+    " saída"
   ],
   "7802c1a28d81ded4": "Este provedor não está disponível neste ambiente.",
   "ac497701853768ee": [["provider"], " está desativado."],

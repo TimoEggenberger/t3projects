@@ -11461,8 +11461,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
+        "one": [["count"], " fil vous attend"],
+        "other": [["count"], " fils vous attendent"]
       }
     ]
   ],
@@ -11471,8 +11471,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worker"],
-        "other": [["count"], " workers"]
+        "one": [["count"], " fil"],
+        "other": [["count"], " fils"]
       }
     ]
   ],
@@ -12128,7 +12128,7 @@
   "9a7160012020a576": "Mémoire",
   "d24add34cf57471d": "Notes que les agents gardent pour les fils suivants : décisions, exigences et pièges. Demandez à n'importe quel fil du projet de retenir ou d'oublier quelque chose.",
   "d5fc1134761d8fc4": "Rien d'enregistré pour l'instant.",
-  "2a8ddc1f137f1a0c": [["used"], " of ", ["max"], " characters"],
+  "2a8ddc1f137f1a0c": [["used"], " sur ", ["max"], " caractères"],
   "8da2cb2319c96a81": "Abandonner",
   "5b25871c74a19e51": "Choisissez un projet avec le filtre ci-dessus pour modifier ce que reçoit son coordinateur.",
   "29a061fbe49d10e2": "Échec de la mise à jour du projet",
@@ -12722,24 +12722,19 @@
     "i": 1,
     "d": {
       "b": {
-        "one": {
+        "singular": "Un onglet ouvert",
+        "other": {
           "t": "C2",
           "i": 2,
           "c": [
             {
               "i": 3,
+              "k": "_gt_value_3",
               "v": "v"
             },
-            " question"
+            " onglets ouverts"
           ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " questions"
-        ]
+        }
       },
       "t": "p"
     }

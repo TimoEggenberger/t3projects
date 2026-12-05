@@ -11329,8 +11329,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
+        "one": [["count"], " tråd behöver dig"],
+        "other": [["count"], " trådar behöver dig"]
       }
     ]
   ],
@@ -11339,8 +11339,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worker"],
-        "other": [["count"], " workers"]
+        "one": [["count"], " tråd"],
+        "other": [["count"], " trådar"]
       }
     ]
   ],
@@ -11977,7 +11977,7 @@
   "9a7160012020a576": "Minne",
   "d24add34cf57471d": "Anteckningar som agenter sparar för senare trådar: beslut, krav och fallgropar. Be valfri tråd i projektet att komma ihåg eller glömma något.",
   "d5fc1134761d8fc4": "Inget sparat än.",
-  "2a8ddc1f137f1a0c": [["used"], " of ", ["max"], " characters"],
+  "2a8ddc1f137f1a0c": [["used"], " av ", ["max"], " tecken"],
   "8da2cb2319c96a81": "Kasta",
   "5b25871c74a19e51": "Välj ett projekt med filtret ovan för att redigera vad dess koordinator får.",
   "29a061fbe49d10e2": "Kunde inte uppdatera projektet",

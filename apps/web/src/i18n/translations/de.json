@@ -12031,7 +12031,7 @@
   "42939dde597c8912": "Gerät falten",
   "497d24b440a0a956": "Gerät aufklappen",
   "778996e87f60995b": "Gerätesteuerung",
-  "31951cb0a84889e1": "Home",
+  "31951cb0a84889e1": "Start",
   "181100a4197f076c": "Zurück",
   "64fa1bde8774e016": "Letzte Apps",
   "a9a7f56f27a80bf6": "Gerät drehen",
@@ -14027,7 +14027,7 @@
   ],
   "6c2d0fc2a693a5d9": "Modus des Eingabefelds",
   "628f5a2b4d213790": ["Review (", ["count"], ")"],
-  "d5028d0a82898ae7": "Review",
+  "d5028d0a82898ae7": "Prüfen",
   "23185f14edb9c8ae": "Ausstehende Zeilenkommentare verwerfen",
   "9864e63ca4ff358a": "Eingabefeld schließen",
   "29fb3b6df867952f": "Kommentar",
@@ -14527,7 +14527,7 @@
   ],
   "fe4d961437e66da1": "Status",
   "336454176dc64618": "Entwurf",
-  "724d858915fac684": "Review",
+  "724d858915fac684": "Prüfen",
   "0437621fc311ddec": "Checks",
   "7ae07df831e1bf38": "Host",
   "600af0916cb5b73a": "Server",
@@ -17870,12 +17870,16 @@
   "d5fc1134761d8fc4": "Noch nichts gespeichert.",
   "2977f1c446403c06": "Projekt-Memory löschen",
   "078351ba83429dbb": "Gemischt. Text, den du hier speicherst, gilt für alle ausgewählten Ziele.",
-  "aa74b3ad9382d82b": ["Token use in ", ["environment"], ". Choose an environment to see another."],
+  "aa74b3ad9382d82b": [
+    "Tokennutzung in ",
+    ["environment"],
+    ". Wähle eine Umgebung, um eine andere zu sehen."
+  ],
   "8b48e032105eaf30": "Tokennutzung pro Thread, wie die Provider sie gemeldet haben.",
   "c65483bd1e559270": "Nutzung konnte nicht geladen werden.",
   "ee01a488c3181a26": "Nutzung wird geladen…",
   "8725bc5fc2749c4a": "Noch keine gemeldete Tokennutzung.",
-  "3c9c9eca1f338644": [["share"], " of it went to the coordinator conversation."],
+  "3c9c9eca1f338644": [["share"], " davon entfiel auf die Koordinator-Unterhaltung."],
   "2c2b437431e4cd1d": "Keine Anbieter verfügbar",
   "6848686ec40ee487": "Pausieren",
   "bd90fd96c98e9c6f": "Neu starten",
@@ -17884,13 +17888,13 @@
       "i": 1,
       "v": "v"
     },
-    " of ",
+    " von ",
     {
       "i": 2,
       "v": "v"
     },
     " ",
-    "characters"
+    "Zeichen"
   ],
   "97585565390197f6": "Verwerfen",
   "9e0e71048f2e77ca": "Archiviert",
@@ -17899,13 +17903,13 @@
       "i": 1,
       "v": "v"
     },
-    " in ·",
+    " ein ·",
     " ",
     {
       "i": 2,
       "v": "v"
     },
-    " out"
+    " aus"
   ],
   "7802c1a28d81ded4": "Dieser Anbieter ist in dieser Umgebung nicht verfügbar.",
   "ac497701853768ee": [["provider"], " ist ausgeschaltet."],
@@ -19258,7 +19262,7 @@
   "6c7283522567d618": "Was deinen Rechner verlässt. T3Projects erfasst keine Nutzungsdaten.",
   "839480a750be0623": ["Wie wir mit deinen Daten umgehen. ", ["telemetryOff"]],
   "62e4fcffecacba05": "Hinweise zu Abhängigkeiten, Assets und optionalen Tools, die T3Projects verwendet.",
-  "e39a57514be028e9": "Review",
+  "e39a57514be028e9": "Prüfen",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Neueste",
@@ -20973,7 +20977,7 @@
   "e3b9b812bf577bde": "Geschwindigkeit",
   "cbe8fe54536d2f1a": "Standard",
   "b708198b57dd1531": "Schnell",
-  "a2095e1dd5ceb0a2": "Max",
+  "a2095e1dd5ceb0a2": "Max.",
   "21c4783f565470ea": "Schnellmodus",
   "6c454ad3dfb0f8f3": "Denkmodus",
   "3b240ec4e6df5717": "Aus",

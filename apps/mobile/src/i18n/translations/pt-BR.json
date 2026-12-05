@@ -11394,8 +11394,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
+        "one": [["count"], " thread precisa de você"],
+        "other": [["count"], " threads precisam de você"]
       }
     ]
   ],
@@ -11404,8 +11404,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worker"],
-        "other": [["count"], " workers"]
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
       }
     ]
   ],
@@ -12061,7 +12061,7 @@
   "9a7160012020a576": "Memória",
   "d24add34cf57471d": "Notas que os agentes guardam para threads posteriores: decisões, requisitos e armadilhas. Peça a qualquer thread do projeto para lembrar ou esquecer algo.",
   "d5fc1134761d8fc4": "Nada salvo ainda.",
-  "2a8ddc1f137f1a0c": [["used"], " of ", ["max"], " characters"],
+  "2a8ddc1f137f1a0c": [["used"], " de ", ["max"], " caracteres"],
   "8da2cb2319c96a81": "Descartar",
   "5b25871c74a19e51": "Escolha um projeto com o filtro acima para editar o que seu coordenador recebe.",
   "29a061fbe49d10e2": "Falha ao atualizar o projeto",
