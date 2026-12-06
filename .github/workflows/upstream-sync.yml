@@ -30,6 +30,8 @@ jobs:
       UPSTREAM: https://github.com/pingdotgg/t3code.git
       BRANCH: upstream-sync
       GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+      # gh would otherwise pick the `upstream` remote and open the PR or issue on T3 Code.
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
