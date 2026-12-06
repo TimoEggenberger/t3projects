@@ -31,7 +31,7 @@ Things we are explicitly NOT interested in (and we will auto close):
 - Support for additional platforms (I already regret Windows ARM)
 
 In case we haven't made this clear: The reason to contribute is fixing bugs. If you want anything from
-the list above that the [vouched exception](#vouched-features) does not cover, the "issues" and "discussion" tabs are there for a reason :)
+the list above that the [vouched exception](#vouched-features) does not cover, the "issues" tab is there for a reason :)
 
 Now that all of this has been said, let's discuss the best practices when contributing to T3 Code.
 
@@ -46,8 +46,7 @@ Help us find things we can close.
 A +1 on an existing PR is ALWAYS better than another PR. Search the open PRs before you start. If one
 covers your bug, react to it, test it, and comment with what you saw.
 
-Report bugs in issues. Put feature requests in
-[Ideas discussions](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
+Report bugs and feature requests in [issues](https://github.com/TimoEggenberger/t3projects/issues).
 
 ## Rules for a PR
 

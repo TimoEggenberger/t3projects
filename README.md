@@ -12,7 +12,7 @@ It runs the coding agents you already use, such as Claude Code, Codex, Cursor an
 - **A coordinator per project.** One persistent conversation that delegates work to worker threads and reports back.
 - **A Threads panel.** The coordinator's workers, grouped by what needs you, what is running, what is idle and what is done.
 - **Project settings.** Goal, coordinator model, instructions every thread receives, a shared project memory, token usage per thread, notifications, pause and resume, and a coordinator restart.
-- **The same projects on your phone.** The mobile app has a Projects tab.
+- **The same projects on your phone.** The mobile app has a Projects tab. It is not in the app stores yet; build it from [`apps/mobile`](./apps/mobile/README.md).
 
 Everything else, from providers and worktrees to pull requests and remote access, comes from T3 Code.
 
