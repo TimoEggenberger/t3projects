@@ -14,7 +14,8 @@ import sharp from "sharp";
 type IconVariant = "dev" | "nightly" | "prod";
 
 const ADAPTIVE_CANVAS = 432;
-const TEXT = { x: 15.53, y: 37, width: 94.5, height: 57 };
+// The P3 mark spans x 18.5 to 109.93 of the 128pt artboard.
+const TEXT = { x: 18.5, y: 37, width: 91.43, height: 57 };
 const WORDMARK_FRACTION = 0.48;
 const COMPOSER_CANVAS_PT = 1024;
 const SVG_DENSITY = 300;

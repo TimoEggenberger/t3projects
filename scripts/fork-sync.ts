@@ -18,6 +18,8 @@ const FORK_NAME = "T3Projects";
 
 const SCOPE = [
   "apps/web/src",
+  "apps/web/index.html",
+  "apps/web/public/manifest.webmanifest",
   "apps/web/vite.config.ts",
   "apps/mobile/src",
   "apps/mobile/modules",
@@ -33,7 +35,7 @@ const SCOPE = [
 // `*Copy.ts` modules in packages/shared hold copy only clients import.
 const SHARED_CLIENT_COPY = /^packages\/shared\/src\/[^/]+Copy\.ts$/;
 const CATALOG = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/([^/]+)\.json$/;
-const TEXT_FILE = /\.(?:[cm]?[jt]sx?|json|xml|css|html|nsh|svg|swift|kt)$/;
+const TEXT_FILE = /\.(?:[cm]?[jt]sx?|json|xml|css|html|nsh|svg|swift|kt|webmanifest)$/;
 // Comments keep upstream's wording: they never ship, and unchanged lines merge cleanly. Lines
 // about the fork itself, such as "an unofficial fork of T3 Code", keep the name on purpose.
 const KEEP_LINE = /^\s*(?:\/\/|\/\*|\*|<!--|\{\/\*)|fork of|unofficial|\bupstream\b|T3 Tools/i;

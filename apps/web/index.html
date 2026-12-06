@@ -7,8 +7,8 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#000000" />
-    <link rel="icon" href="/projects-icon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/projects-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
@@ -440,8 +440,9 @@
       }
 
       #boot-shell-logo {
-        font: 650 22px system-ui;
-        letter-spacing: -0.04em;
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
       }
 
       #boot-shell-progress {
@@ -695,7 +696,7 @@
     <div id="root">
       <div id="boot-shell">
         <div id="boot-shell-card" aria-label="T3Projects splash screen">
-          <span id="boot-shell-logo">T3Projects</span>
+          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="T3Projects" />
           <p id="boot-shell-progress" role="status" aria-live="polite"></p>
         </div>
       </div>
