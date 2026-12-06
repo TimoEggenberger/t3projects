@@ -1,0 +1,210 @@
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2) format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: JB;
+  src: url(jbmono.woff2) format("woff2");
+  font-weight: 100 800;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+:root {
+  --text: #f1f3f7;
+  --muted: #a3a3a3;
+  --dim: #636368;
+  --blue: #346bf1;
+  --blue-l: #6e9bfb;
+  --green: #4ade80;
+}
+html,
+body {
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  background: #000;
+  font-family: Inter, sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  background: radial-gradient(1200px 700px at 50% 40%, #050a1c 0%, #000 70%);
+}
+.sky {
+  position: absolute;
+  left: -200px;
+  top: -150px;
+  width: 2000px;
+  height: 1200px;
+  opacity: 0.75;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(1100px 700px at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+  z-index: 40;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 800px 450px;
+}
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+.win {
+  position: absolute;
+  left: 40px;
+  top: 26px;
+  width: 1520px;
+  height: 760px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 0 2px rgba(0, 0, 0, 0.9),
+    0 50px 140px rgba(0, 0, 0, 0.85),
+    0 0 120px rgba(52, 107, 241, 0.22);
+}
+.app {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 720px;
+  transform: scale(1.05556);
+  transform-origin: 0 0;
+}
+.app iframe {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 720px;
+  border: 0;
+  opacity: 0;
+  background: #000;
+}
+
+/* Kinetic words */
+.words {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.kw {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kw-line {
+  display: block;
+}
+.kw-word {
+  display: inline-block;
+}
+.kw-l {
+  display: inline-block;
+  position: relative;
+  color: #e9eef8;
+  text-shadow:
+    0 1px 0 #c2cbe0,
+    0 2px 0 #a5b0c9,
+    0 3px 0 #8893ae,
+    0 4px 0 #6d7895,
+    0 5px 0 #56617d,
+    0 6px 0 #414b66,
+    0 7px 0 #2f3850,
+    0 8px 0 #20283c,
+    0 14px 26px rgba(0, 0, 0, 0.8),
+    0 0 60px rgba(52, 107, 241, 0.35);
+  transform-origin: 50% 100%;
+}
+.kw-l::after {
+  content: attr(data-c);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff 30%, #c9d3e8 62%, #ffffff 64%, #dfe6f4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+.kw-word.accent .kw-l {
+  color: #6e9bfb;
+  text-shadow:
+    0 1px 0 #5a86ee,
+    0 2px 0 #4c78e6,
+    0 3px 0 #3f6ad9,
+    0 4px 0 #345dc8,
+    0 5px 0 #2a50b3,
+    0 6px 0 #22439b,
+    0 7px 0 #1b3682,
+    0 8px 0 #142a68,
+    0 14px 26px rgba(0, 0, 0, 0.8),
+    0 0 70px rgba(52, 107, 241, 0.6);
+}
+.kw-word.accent .kw-l::after {
+  background: linear-gradient(180deg, #b8cfff 25%, #6e9bfb 62%, #8fb2ff 64%, #5d8cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Glass cards: a 2× shot of a real element under a glass sheen */
+.glass {
+  position: absolute;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0e0e0f;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 1px 0 0 rgba(255, 255, 255, 0.35),
+    0 6px 0 -1px #1a2234,
+    0 30px 80px rgba(0, 0, 0, 0.75),
+    0 0 70px rgba(52, 107, 241, 0.35);
+  transform-style: preserve-3d;
+}
+.glass img {
+  display: block;
+  width: 100%;
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 28%,
+      transparent 45%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 30%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}

@@ -1,0 +1,1149 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      T3Projects launch story. Beats are frozen pages of the real app (beats/<name>.html, from
+      stagings/t3projects-launch/drive.mjs). They sit on a 1520×760 screen in a 3D world that a
+      camera flies through; cards are 2× shots of real app elements (shots/el-*.png). All timing
+      is in video seconds (identity timeline) and shared with the audio through cues.js.
+      A beat point (x, y) is world (40 + 1.05556·x, 26 + 1.05556·y).
+    -->
+    <link rel="stylesheet" href="fx.css" />
+    <style>
+      .shake {
+        position: absolute;
+        inset: 0;
+      }
+      .glowbg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(900px 500px at 50% 18%, rgba(52, 107, 241, 0.22), transparent 70%),
+          radial-gradient(700px 420px at 80% 90%, rgba(52, 107, 241, 0.12), transparent 70%);
+      }
+      .win {
+        opacity: 0;
+      }
+      .slot,
+      .drift,
+      .flipper {
+        position: absolute;
+        transform-style: preserve-3d;
+      }
+      .drift,
+      .flipper {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        opacity: 0;
+      }
+      .face.back {
+        transform: rotateY(180deg);
+      }
+      .face .glass {
+        position: absolute;
+        inset: 0;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        opacity: 0;
+        transform-origin: 4px 3px;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+      }
+      .ring {
+        position: absolute;
+        border: 2px solid rgba(110, 155, 251, 0.95);
+        box-shadow:
+          0 0 32px 6px rgba(52, 107, 241, 0.55),
+          inset 0 0 18px rgba(52, 107, 241, 0.25);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .ripple {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        margin: -30px 0 0 -30px;
+        border-radius: 50%;
+        border: 3px solid rgba(110, 155, 251, 0.95);
+        opacity: 0;
+      }
+      .shade {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 230px;
+        background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.92) 55%);
+        z-index: 29;
+        opacity: 0;
+      }
+      .caps .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 800px;
+        text-align: center;
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        z-index: 31;
+        opacity: 0;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+      }
+      .caps .cap .m {
+        color: #a9b4c9;
+        font-weight: 560;
+      }
+      .counter {
+        position: absolute;
+        right: 70px;
+        top: 330px;
+        width: 470px;
+        padding: 26px 0 30px;
+        border-radius: 28px;
+        background: radial-gradient(
+          closest-side,
+          rgba(0, 0, 0, 0.85),
+          rgba(0, 0, 0, 0.55) 70%,
+          transparent
+        );
+        text-align: center;
+        z-index: 32;
+        opacity: 0;
+      }
+      .counter .num {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        font-family: JB;
+        font-weight: 800;
+        font-size: 190px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: #f1f3f7;
+        text-shadow:
+          0 6px 0 #1d2538,
+          0 18px 40px rgba(0, 0, 0, 0.8),
+          0 0 60px rgba(74, 222, 128, 0.25);
+      }
+      .counter .roll {
+        height: 190px;
+        overflow: hidden;
+        display: inline-block;
+      }
+      .counter .strip {
+        display: flex;
+        flex-direction: column;
+      }
+      .counter .strip span {
+        height: 190px;
+        display: block;
+      }
+      .counter .of {
+        color: #6f7a90;
+      }
+      .counter .label {
+        margin-top: 14px;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #4ade80;
+        text-transform: uppercase;
+      }
+      .outro {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        opacity: 0;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        background:
+          radial-gradient(760px 460px at 50% 36%, rgba(52, 107, 241, 0.22), transparent 70%),
+          radial-gradient(1200px 700px at 50% 60%, #040814, #000 75%);
+      }
+      .outro .logo-wrap {
+        perspective: 1200px;
+        width: 290px;
+        height: 290px;
+        margin: 0 auto;
+      }
+      .outro .logo {
+        width: 290px;
+        height: 290px;
+        display: block;
+        filter: drop-shadow(0 22px 70px rgba(52, 107, 241, 0.55));
+      }
+      .outro .sheen {
+        position: absolute;
+        left: 29px;
+        top: 29px;
+        width: 232px;
+        height: 232px;
+        border-radius: 54px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .outro .sheen i {
+        position: absolute;
+        top: -40px;
+        left: -120px;
+        width: 70px;
+        height: 260px;
+        transform: rotate(20deg);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      }
+      .outro h1 {
+        margin-top: 10px;
+        font-size: 108px;
+        font-weight: 850;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      .outro h2 {
+        margin-top: 22px;
+        font-size: 42px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        color: #a9b4c9;
+      }
+      .outro h2 b {
+        color: #f1f3f7;
+        font-weight: 700;
+      }
+      .outro .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 34px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        font-size: 24px;
+        font-weight: 600;
+        color: #e6ecf7;
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+          0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .outro .pill .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 12px #4ade80;
+      }
+      .outro .url {
+        margin-top: 26px;
+        font-family: JB;
+        font-size: 28px;
+        font-weight: 600;
+        color: #6e9bfb;
+      }
+      .outro .fork {
+        margin-top: 14px;
+        font-size: 19px;
+        color: #636368;
+        font-weight: 500;
+      }
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: #dfe8ff;
+        opacity: 0;
+        z-index: 60;
+        pointer-events: none;
+      }
+      .kw.green .kw-word.accent .kw-l {
+        color: #4ade80;
+        text-shadow:
+          0 1px 0 #3fcb72,
+          0 2px 0 #36b765,
+          0 3px 0 #2ea359,
+          0 4px 0 #278f4d,
+          0 5px 0 #207b42,
+          0 6px 0 #1a6737,
+          0 7px 0 #14542c,
+          0 8px 0 #0f4122,
+          0 14px 26px rgba(0, 0, 0, 0.8),
+          0 0 70px rgba(74, 222, 128, 0.45);
+      }
+      .kw.green .kw-word.accent .kw-l::after {
+        background: linear-gradient(180deg, #d4ffe3 25%, #4ade80 62%, #86efac 64%, #3fcb72 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <div class="shake" id="shake">
+        <div class="sky" id="sky"></div>
+        <div class="glowbg" id="glowbg"></div>
+        <div class="stage" id="stage">
+          <div class="world" id="world">
+            <div class="win" id="win">
+              <div class="app">
+                <iframe data-beat="home" src="beats/home.html"></iframe>
+                <iframe data-beat="setup-empty" src="beats/setup-empty.html"></iframe>
+                <iframe data-beat="setup-typed" src="beats/setup-typed.html"></iframe>
+                <iframe data-beat="coord-start" src="beats/coord-start.html"></iframe>
+                <iframe data-beat="coord-delegated" src="beats/coord-delegated.html"></iframe>
+                <iframe data-beat="done-1" src="beats/done-1.html"></iframe>
+                <iframe data-beat="done-2" src="beats/done-2.html"></iframe>
+                <iframe data-beat="done-3" src="beats/done-3.html"></iframe>
+                <iframe data-beat="done-all" src="beats/done-all.html"></iframe>
+              </div>
+            </div>
+            <div class="cursor" id="cur">
+              <div id="curInner">
+                <svg viewBox="0 0 24 24" width="26" height="26">
+                  <path
+                    d="M4 2.5 L4 19.5 L8.6 15.2 L11.6 21.6 L14.6 20.2 L11.7 14 L18 14 Z"
+                    fill="#fff"
+                    stroke="#000"
+                    stroke-width="1.4"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="shade" id="shade"></div>
+        <div class="words" id="words"></div>
+      </div>
+      <div class="caps" id="caps"></div>
+      <div class="counter" id="counter">
+        <div class="num">
+          <span class="roll"
+            ><span class="strip" id="strip"
+              ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span
+            ></span
+          ><span class="of">/4</span>
+        </div>
+        <div class="label">workers done</div>
+      </div>
+      <div class="vignette"></div>
+      <div class="outro" id="outro">
+        <div>
+          <div class="logo-wrap" id="logoWrap">
+            <div style="position: relative" id="logoSpin">
+              <img class="logo" src="logo-prod.png" />
+              <div class="sheen"><i id="sheen"></i></div>
+            </div>
+          </div>
+          <h1 id="oTitle">T3Projects</h1>
+          <h2 id="oTag">Your agents, <b>organized by project.</b></h2>
+          <div>
+            <span class="pill" id="oPill"
+              ><span class="dot"></span>Open source · Collects no data</span
+            >
+          </div>
+          <div class="url" id="oUrl">github.com/TimoEggenberger/t3projects</div>
+          <div class="fork" id="oFork">An unofficial fork of T3 Code</div>
+        </div>
+      </div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <script src="cues.js"></script>
+    <!-- kit.js after the beat iframes: Kit.ready waits for them. -->
+    <script src="kit.js"></script>
+    <script src="fx.js"></script>
+    <script>
+      const K = 1.05556;
+      const $ = (id) => document.getElementById(id);
+      const { anim, OUT, INOUT, SPRING } = FX;
+
+      // A beat element's box in world coordinates; `text` keeps the smallest match containing it.
+      const R = (beat, sel, text) => {
+        const doc = Kit.beat(beat).contentDocument;
+        let els = [...doc.querySelectorAll(sel)];
+        if (text) els = els.filter((e) => e.textContent.includes(text));
+        if (text) els = els.filter((e) => !els.some((o) => o !== e && e.contains(o)));
+        if (!els.length) throw new Error(`no ${sel} ${text ?? ""} in ${beat}`);
+        const r = els[0].getBoundingClientRect();
+        const x = 40 + K * r.left;
+        const y = 26 + K * r.top;
+        return {
+          x,
+          y,
+          w: K * r.width,
+          h: K * r.height,
+          cx: x + (K * r.width) / 2,
+          cy: y + (K * r.height) / 2,
+          el: els[0],
+        };
+      };
+
+      // A card: slot (placement track) > drift (secondary track) > flipper (flip) > faces.
+      const card = ({ x, y, w, h, front, back }) => {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        Object.assign(slot.style, {
+          left: `${x}px`,
+          top: `${y}px`,
+          width: `${w}px`,
+          height: `${h}px`,
+        });
+        const drift = document.createElement("div");
+        drift.className = "drift";
+        const flipper = document.createElement("div");
+        flipper.className = "flipper";
+        const faces = [front, back].filter(Boolean).map((src, i) => {
+          const face = document.createElement("div");
+          face.className = `face ${i ? "back" : "front"}`;
+          const g = document.createElement("div");
+          g.className = "glass";
+          const img = document.createElement("img");
+          img.src = src;
+          g.append(img);
+          face.append(g);
+          flipper.append(face);
+          return face;
+        });
+        drift.append(flipper);
+        slot.append(drift);
+        $("world").append(slot);
+        return { slot, drift, flipper, faces, x, y, w, h };
+      };
+      // Transform keyframes at absolute times; each step { t, tf, ease }.
+      const track = (el, steps) => {
+        const t0 = steps[0].t;
+        const end = steps.at(-1).t;
+        const keys = steps.map((s) => ({
+          offset: (s.t - t0) / (end - t0),
+          transform: s.tf,
+          easing: s.ease ?? INOUT,
+        }));
+        return el.animate(keys, { delay: t0 * 1000, duration: (end - t0) * 1000, fill: "both" });
+      };
+      const fade = (els, from, to, at, dur = 0.25) =>
+        (Array.isArray(els) ? els : [els]).forEach((el) =>
+          anim(el, [{ opacity: from }, { opacity: to }], { at, dur, ease: "linear" }),
+        );
+      // One visibility window per element.
+      const windowed = (el, from, to, fadeIn = 0.2, fadeOut = 0.25) => {
+        const end = to + fadeOut;
+        el.animate(
+          [
+            { offset: 0, opacity: 0 },
+            { offset: from / end, opacity: 0 },
+            { offset: (from + fadeIn) / end, opacity: 1 },
+            { offset: to / end, opacity: 1 },
+            { offset: 1, opacity: 0 },
+          ],
+          { duration: end * 1000, fill: "both" },
+        );
+      };
+      const ring = (r, at, dur = 1.4, pad = 6) => {
+        const el = document.createElement("div");
+        el.className = "ring";
+        Object.assign(el.style, {
+          left: `${r.x - pad}px`,
+          top: `${r.y - pad}px`,
+          width: `${r.w + pad * 2}px`,
+          height: `${r.h + pad * 2}px`,
+          borderRadius: "14px",
+        });
+        $("world").append(el);
+        anim(
+          el,
+          [
+            { opacity: 0, transform: "scale(1.08)" },
+            { opacity: 1, transform: "none", offset: 0.18 },
+            { opacity: 1, transform: "none", offset: 0.75 },
+            { opacity: 0, transform: "none" },
+          ],
+          { at, dur, ease: "ease-out" },
+        );
+      };
+      const ripple = ([x, y], at) => {
+        const el = document.createElement("div");
+        el.className = "ripple";
+        Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+        $("world").append(el);
+        anim(
+          el,
+          [
+            { opacity: 0, transform: "scale(.2)" },
+            { opacity: 1, offset: 0.15 },
+            { opacity: 0, transform: "scale(1.6)" },
+          ],
+          { at, dur: 0.55, ease: "ease-out" },
+        );
+      };
+      // Seeded PRNG for the swarm layout.
+      let seed = 11;
+      const rnd = (a, b) => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return a + (seed / 4294967296) * (b - a);
+      };
+
+      window.setup = () => {
+        FX.sky($("sky"));
+        const C = window.CUES;
+
+        // ---------------------------------------------------------------- beats on the screen
+        Kit.beats([
+          ["home", 0],
+          ["setup-empty", 10.0],
+          ["setup-typed", 10.5],
+          ["coord-start", 12.8],
+          ["coord-delegated", 14.35],
+          ["done-1", 19.5],
+          ["done-2", 20.0],
+          ["done-3", 20.5],
+          ["done-all", 21.0],
+        ]);
+        // The frozen spinners keep turning; nothing else of the app's own motion is needed.
+        anim(
+          $("win"),
+          [
+            { opacity: 0, transform: "translateZ(-1400px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            at: 6.0,
+            dur: 0.9,
+            ease: OUT,
+          },
+        );
+        $("win").animate(
+          [
+            { offset: 0, filter: "blur(0px) brightness(1)" },
+            { offset: 19.0 / 39, filter: "blur(0px) brightness(1)" },
+            { offset: 19.35 / 39, filter: "blur(3px) brightness(.5)" },
+            { offset: 21.5 / 39, filter: "blur(3px) brightness(.5)" },
+            { offset: 22.0 / 39, filter: "blur(0px) brightness(1)" },
+            { offset: 25.0 / 39, filter: "blur(0px) brightness(1)" },
+            { offset: 25.6 / 39, filter: "blur(2.5px) brightness(.8)" },
+            { offset: 1, filter: "blur(2.5px) brightness(.8)" },
+          ],
+          { duration: 39000, fill: "both" },
+        );
+        anim($("stage"), [{ opacity: 1 }, { opacity: 0 }], { at: 30.6, dur: 0.4, ease: "ease-in" });
+
+        // ---------------------------------------------------------------- measured targets
+        const homeList = R("home", 'nav[aria-label="Project list"] ul');
+        const homeRow = (name) => R("home", 'nav[aria-label="Project list"] li', name);
+        const apiStatus = R("home", 'nav[aria-label="Project list"] li span', "In progress");
+        const sideRows = [
+          ...Kit.beat("home").contentDocument.querySelectorAll("li[data-thread-item]"),
+        ];
+        const sideRect = (i) => {
+          const r = sideRows[i].getBoundingClientRect();
+          return { x: 40 + K * r.left, y: 26 + K * r.top, w: K * r.width, h: K * r.height };
+        };
+        const form = R("setup-typed", "form");
+        const textarea = R("setup-typed", "textarea");
+        const startBtn = R("setup-typed", "button[type=submit]");
+        const panelD = R("coord-delegated", "[data-workspace-area=panel]");
+        const subagents = R("coord-delegated", 'button[aria-label="4 subagents"]');
+        const WORKERS = ["Coupon math", "Checkout form", "Saved cards", "Checkout e2e"];
+        const slug = (t) => t.toLowerCase().replace(/\W+/g, "-");
+        const runRow = (t) => R("coord-delegated", 'section[aria-label="Working"] li', t);
+        const doneRow = (t) => R("done-all", 'section[aria-label="Resolved"] li', t);
+        const resolved = R("done-all", 'section[aria-label="Resolved"]');
+        const report = R(
+          "done-all",
+          "[data-assistant-citation-source]",
+          "All four workers are done",
+        );
+
+        // ---------------------------------------------------------------- 1. the swarm (0–7.6)
+        // Real rows from the app, scattered in space; the project rows land in the list at 7 s.
+        const swarm = [];
+        const rowNames = ["acme-api", "acme-docs", "acme-ios", "design-system", "mugshot"];
+        rowNames.forEach((n) =>
+          swarm.push({ ...homeRow(n), front: `shots/el-row-${n}.png`, land: true, scale: 0.62 }),
+        );
+        sideRows.forEach((_, i) =>
+          swarm.push({ ...sideRect(i), front: `shots/el-side-${i}.png`, land: true, scale: 1.5 }),
+        );
+        WORKERS.forEach((t) =>
+          swarm.push({
+            ...runRow(t),
+            front: `shots/el-worker-run-${slug(t)}.png`,
+            land: false,
+            scale: 1.45,
+          }),
+        );
+        // A second, farther layer of the same rows makes it a crowd.
+        [...swarm].forEach((s) =>
+          swarm.push({ ...s, land: false, far: true, scale: s.scale * 0.8 }),
+        );
+        const spots = [
+          [250, 150],
+          [1330, 140],
+          [170, 640],
+          [1420, 700],
+          [820, 790],
+          [560, 110],
+          [1090, 770],
+          [1240, 430],
+          [380, 430],
+          [790, 120],
+          [1460, 330],
+          [140, 300],
+          [1000, 250],
+          [600, 700],
+          [1500, 520],
+          [330, 800],
+          [1150, 90],
+          [60, 480],
+          [700, 560],
+          [1300, 600],
+          [460, 260],
+          [930, 680],
+        ];
+        swarm.forEach((s, i) => {
+          const c = card(s);
+          const [sx, sy] = spots[i % spots.length];
+          const dx = sx - (s.x + s.w / 2);
+          const dy = sy - (s.y + s.h / 2);
+          const z = s.far ? rnd(-1500, -900) : rnd(-260, 260);
+          const [ax, ay, az] = [rnd(-30, 30), rnd(-45, 45), rnd(-20, 20)];
+          const pose = (ddx, ddy, dz, k) =>
+            `translate3d(${dx + ddx}px, ${dy + ddy}px, ${z + dz}px) rotateX(${ax * k}deg) rotateY(${ay * k}deg) rotateZ(${az * k}deg) scale(${s.scale})`;
+          const arrive = (s.far ? 0.35 : 0.0) + (i % 11) * 0.06;
+          const steps = [
+            { t: 0, tf: pose(0, 0, -2600, 2) },
+            { t: arrive, tf: pose(0, 0, -2600, 2), ease: SPRING },
+            { t: arrive + 0.75, tf: pose(0, 0, 0, 1), ease: "linear" },
+            { t: 3.9, tf: pose(rnd(-70, 70), rnd(-40, 40), 90, 0.8), ease: INOUT },
+            { t: 4.35, tf: pose(rnd(-80, 80), rnd(-60, 60), -560, 0.75), ease: "linear" },
+            { t: 5.95, tf: pose(rnd(-120, 120), rnd(-80, 80), -500, 0.6), ease: OUT },
+          ];
+          if (s.land) {
+            const t = 6.15 + (i % 7) * 0.1;
+            steps.push({ t, tf: pose(0, 0, -400, 0.5), ease: "cubic-bezier(.3,1.25,.4,1)" });
+            steps.push({ t: t + 0.75, tf: "none" });
+            c.out = t + 0.85;
+          } else {
+            steps.push({
+              t: 6.0,
+              tf: pose(dx * 0.6, dy * 0.6, 1900, 0.2),
+              ease: "cubic-bezier(.5,0,.9,.4)",
+            });
+            steps.push({ t: 6.4, tf: pose(dx * 0.6, dy * 0.6, 1900, 0.2) });
+            c.out = 6.15;
+          }
+          track(c.slot, steps);
+          const blur = s.far ? 3.5 : z < -120 ? 1.2 : 0;
+          const bright = s.far ? 0.55 : 1.1;
+          c.faces.forEach((f) => (f.style.filter = `blur(${blur}px) brightness(${bright})`));
+          c.faces.forEach((f) => windowed(f, arrive, c.out, 0.25, 0.3));
+          track(c.drift, [
+            { t: 0, tf: "rotateZ(0deg) translateY(0px)" },
+            { t: 2.2, tf: `rotateZ(${rnd(-6, 6)}deg) translateY(${rnd(-16, 16)}px)` },
+            { t: 4.4, tf: `rotateZ(${rnd(-6, 6)}deg) translateY(${rnd(-16, 16)}px)` },
+            { t: 6.0, tf: "rotateZ(0deg) translateY(0px)" },
+          ]);
+        });
+        ring(apiStatus, 8.2, 1.5, 5);
+
+        // ---------------------------------------------------------------- 2. typing the goal
+        {
+          const doc = Kit.beat("setup-typed").contentDocument;
+          const view = doc.defaultView;
+          const ta = doc.querySelector("textarea");
+          const cs = view.getComputedStyle(ta);
+          const r = ta.getBoundingClientRect();
+          const text = ta.value || ta.textContent;
+          const over = doc.createElement("div");
+          const left = r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+          const top = r.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+          Object.assign(over.style, {
+            position: "fixed",
+            left: `${left}px`,
+            top: `${top}px`,
+            fontFamily: cs.fontFamily,
+            fontSize: cs.fontSize,
+            fontWeight: cs.fontWeight,
+            letterSpacing: cs.letterSpacing,
+            lineHeight: cs.lineHeight,
+            color: cs.color,
+            whiteSpace: "pre",
+            zIndex: 9999,
+          });
+          over.textContent = text;
+          doc.body.append(over);
+          ta.style.color = "transparent";
+          ta.style.caretColor = "transparent";
+          const tw = over.getBoundingClientRect().width;
+          const caret = doc.createElement("div");
+          Object.assign(caret.style, {
+            position: "fixed",
+            left: `${left}px`,
+            top: `${top + 2}px`,
+            width: "1.5px",
+            height: `${parseFloat(cs.lineHeight) - 4 || 16}px`,
+            background: "#f1f3f7",
+            zIndex: 10000,
+          });
+          doc.body.append(caret);
+          const steps = text.length;
+          over.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], {
+            delay: 10.55 * 1000,
+            duration: 1.35 * 1000,
+            easing: `steps(${steps}, end)`,
+            fill: "both",
+          });
+          caret.animate(
+            [{ transform: "translateX(0)" }, { transform: `translateX(${tw + 1}px)` }],
+            {
+              delay: 10.55 * 1000,
+              duration: 1.35 * 1000,
+              easing: `steps(${steps}, end)`,
+              fill: "both",
+            },
+          );
+          caret.animate(
+            [
+              { opacity: 1, offset: 0 },
+              { opacity: 1, offset: 0.5 },
+              { opacity: 0, offset: 0.5001 },
+              { opacity: 0, offset: 1 },
+            ],
+            { delay: 11.9 * 1000, duration: 1000, iterations: 2, fill: "backwards" },
+          );
+          FX.anim(
+            doc.querySelector("button[type=submit]"),
+            [
+              { transform: "none" },
+              { transform: "scale(.9)", offset: 0.35 },
+              { transform: "none" },
+            ],
+            {
+              at: 12.25,
+              dur: 0.3,
+              ease: "ease-out",
+              fill: "none",
+            },
+          );
+        }
+
+        // ---------------------------------------------------------------- 3. delegation
+        {
+          const doc = Kit.beat("coord-start").contentDocument;
+          const rows = [...doc.querySelectorAll('section[aria-label="Working"] li')];
+          rows.forEach((li, i) => {
+            li.style.transformOrigin = "left center";
+            FX.anim(
+              li,
+              [
+                { opacity: 0, transform: "translateX(40px) scale(.92)" },
+                { opacity: 1, offset: 0.3 },
+                { opacity: 1, transform: "none" },
+              ],
+              { at: 13.95 + i * 0.1, dur: 0.55, ease: SPRING },
+            );
+          });
+          const sub = doc.querySelector('button[aria-label="4 subagents"]');
+          if (sub)
+            FX.anim(
+              sub,
+              [
+                { opacity: 0, transform: "translateY(10px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              {
+                at: 13.42,
+                dur: 0.4,
+              },
+            );
+        }
+        const subS = R("coord-start", 'button[aria-label="4 subagents"]');
+        const splitText = R(
+          "coord-start",
+          "[data-assistant-citation-source] p",
+          "split this into four",
+        );
+        const workingS = R("coord-start", 'section[aria-label="Working"]');
+        ring(subS, 13.5, 1.0, 4);
+
+        // Worker cards: lifted out of the panel on the beat, fanned in front, flipped when done.
+        const fanX = 430;
+        const fanY = 300;
+        const lifts = [14.5, 15.0, 15.5, 16.0];
+        const flips = [19.5, 20.0, 20.5, 21.0];
+        const workerCards = WORKERS.map((t, i) => {
+          const from = runRow(t);
+          const to = doneRow(t);
+          const c = card({
+            ...from,
+            front: `shots/el-worker-run-${slug(t)}.png`,
+            back: `shots/el-worker-done-${slug(t)}.png`,
+          });
+          const fx = fanX + i * 36 - from.x;
+          const fy = fanY + i * 118 - from.y;
+          const fz = 230 + i * 26;
+          const fan = (k = 0) =>
+            `translate3d(${fx + k * 6}px, ${fy + k * 4}px, ${fz}px) rotateX(${6 - k}deg) rotateY(${-16 + k * 2}deg) rotateZ(${-2 + k}deg) scale(1.38)`;
+          const back = `translate3d(${to.x - from.x}px, ${to.y - from.y}px, 0px)`;
+          const lift = lifts[i];
+          const land = 21.75 + i * 0.1;
+          track(c.slot, [
+            { t: lift, tf: "translate3d(0px, 0px, 0px)", ease: "cubic-bezier(.2,.9,.25,1.05)" },
+            { t: lift + 0.6, tf: fan(0), ease: "linear" },
+            { t: 18.9, tf: fan(1), ease: INOUT },
+            { t: 19.2, tf: fan(0.4), ease: "linear" },
+            { t: 21.5, tf: fan(0), ease: "cubic-bezier(.5,0,.3,1)" },
+            { t: land + 0.45, tf: back },
+          ]);
+          // Shown from the lift; the panel row under it stays where it was.
+          c.faces.forEach((f) => windowed(f, lift, land + 0.6, 0.05, 0.3));
+          track(c.flipper, [
+            { t: flips[i] - 0.001, tf: "rotateY(0deg)", ease: "cubic-bezier(.3,1.35,.5,1)" },
+            { t: flips[i] + 0.55, tf: "rotateY(180deg)" },
+          ]);
+          // The lift raises the shadow, so the card reads as glass above the screen.
+          track(c.drift, [
+            { t: lift, tf: "translateY(0px)" },
+            { t: 17.2, tf: `translateY(${i % 2 ? -10 : 10}px)` },
+            { t: 18.9, tf: "translateY(0px)" },
+          ]);
+          return c;
+        });
+
+        // Counter 0/4 → 4/4, rolling on each flip.
+        windowed($("counter"), 19.2, 21.45, 0.25, 0.25);
+        {
+          const steps = [{ t: 19.2, tf: "translateY(0px)" }];
+          flips.forEach((t, i) => {
+            steps.push({
+              t: t + 0.05,
+              tf: `translateY(${-190 * i}px)`,
+              ease: "cubic-bezier(.3,1.4,.5,1)",
+            });
+            steps.push({ t: t + 0.4, tf: `translateY(${-190 * (i + 1)}px)` });
+          });
+          steps.push({ t: 21.5, tf: "translateY(-760px)" });
+          track($("strip"), steps);
+        }
+        ring(resolved, 22.15, 1.0, 4);
+        ring(report, 23.0, 1.6, 8);
+
+        // ---------------------------------------------------------------- words and captions
+        C.words.forEach((w) => {
+          const block = FX.words($("words"), w.text, {
+            size: w.size ?? 150,
+            accent: w.accent ?? [],
+            y: w.y,
+            cls: w.green ? "green" : "",
+          });
+          if (w.in === "flip") FX.flipIn(block, w.t);
+          else FX.slam(block, w.t);
+          FX.flyOut(block, w.out);
+        });
+        C.captions.forEach((c) => {
+          const el = document.createElement("div");
+          el.className = "cap";
+          el.innerHTML = `${c.lead} <span class="m">${c.rest}</span>`;
+          $("caps").append(el);
+          anim(
+            el,
+            [
+              { opacity: 0, transform: "translateY(16px)" },
+              { opacity: 1, transform: "none", offset: 0.1 },
+              { opacity: 1, transform: "none", offset: 0.9 },
+              { opacity: 0, transform: "translateY(-6px)" },
+            ],
+            { at: c.from, dur: c.to - c.from, ease: "linear" },
+          );
+        });
+        {
+          // One shade track under every caption.
+          const end = C.captions.at(-1).to + 0.3;
+          const keys = [{ offset: 0, opacity: 0 }];
+          C.captions.forEach((c) => {
+            keys.push({ offset: (c.from - 0.05) / end, opacity: 0 });
+            keys.push({ offset: (c.from + 0.2) / end, opacity: 1 });
+            keys.push({ offset: c.to / end, opacity: 1 });
+            keys.push({ offset: (c.to + 0.25) / end, opacity: 0 });
+          });
+          keys.push({ offset: 1, opacity: 0 });
+          $("shade").animate(keys, { duration: end * 1000, fill: "both" });
+        }
+
+        // ---------------------------------------------------------------- whip blur on fast moves
+        {
+          const L = 39;
+          const keys = [{ offset: 0, filter: "blur(0px)" }];
+          [
+            [6.0, 6.42, 6.95, 3.5],
+            [21.55, 21.95, 22.35, 2],
+            [24.9, 25.22, 25.6, 3],
+            [16.75, 17.25, 17.8, 1.2],
+          ]
+            .sort((p, q) => p[0] - q[0])
+            .forEach(([a, m, b, r]) => {
+              keys.push({ offset: a / L, filter: "blur(0px)" });
+              keys.push({ offset: m / L, filter: `blur(${r}px)` });
+              keys.push({ offset: b / L, filter: "blur(0px)" });
+            });
+          keys.push({ offset: 1, filter: "blur(0px)" });
+          $("stage").animate(keys, { duration: L * 1000, fill: "both" });
+        }
+
+        // ---------------------------------------------------------------- shake on every slam
+        {
+          const hits = C.words
+            .filter((w) => w.in === "slam")
+            .map((w) => [w.t, 1])
+            .concat([
+              [6.0, 1.5],
+              [19.0, 1.0],
+              [31.0, 1.8],
+            ])
+            .sort((p, q) => p[0] - q[0]);
+          const L = C.length;
+          const keys = [{ offset: 0, transform: "translate(0px, 0px) scale(1)" }];
+          hits.forEach(([t, a], i) => {
+            const sx = i % 2 ? 1 : -1;
+            const k = (dt, x, y, sc) =>
+              keys.push({
+                offset: Math.min(1, (t + dt) / L),
+                transform: `translate(${x * a}px, ${y * a}px) scale(${1 + (sc - 1) * a})`,
+              });
+            k(0, 0, 0, 1);
+            k(0.035, 9 * sx, 6, 1.014);
+            k(0.08, -6 * sx, -4, 1.008);
+            k(0.13, 3 * sx, 2, 1.003);
+            k(0.22, 0, 0, 1);
+          });
+          keys.push({ offset: 1, transform: "translate(0px, 0px) scale(1)" });
+          $("shake").animate(keys, { duration: L * 1000, fill: "both" });
+        }
+
+        // ---------------------------------------------------------------- camera
+        const P = (r, o = {}) => ({ x: r.cx ?? r.x, y: r.cy ?? r.y, ...o });
+        const rest = { x: 800, y: 450, s: 1 };
+        const sub = subagents;
+        // Each step's ease shapes the move from that step to the next; 1 ms steps are cuts.
+        FX.camera($("world"), [
+          { t: 0, ...rest, ease: "linear" },
+          { t: 6.0, ...rest, ease: "cubic-bezier(.55,0,.1,1)" },
+          {
+            t: 7.0,
+            ...P(homeList, { s: 1.05, rx: 24, ry: -24, rz: 6, cy: 570 }),
+            ease: "cubic-bezier(.3,0,.6,1)",
+          },
+          {
+            t: 10.0,
+            ...P(apiStatus, { s: 1.3, rx: 15, ry: -15, rz: 3, cy: 520, x: apiStatus.cx + 160 }),
+            ease: "linear",
+          },
+          { t: 10.001, ...P(form, { s: 1.5, rx: 9, ry: 10, rz: -2, cy: 560 }), ease: "linear" },
+          {
+            t: 12.8,
+            ...P(form, { s: 1.7, rx: 3, ry: 4, rz: -1, cy: 560, x: form.cx + 60 }),
+            ease: "linear",
+          },
+          {
+            t: 12.801,
+            x: subS.cx + 30,
+            y: (splitText.cy + subS.cy) / 2,
+            s: 1.5,
+            rx: 14,
+            ry: 16,
+            rz: -2,
+            cy: 610,
+            ease: "cubic-bezier(.3,0,.6,1)",
+          },
+          {
+            t: 13.6,
+            x: subS.cx + 50,
+            y: (splitText.cy + subS.cy) / 2,
+            s: 1.6,
+            rx: 12,
+            ry: 14,
+            rz: -2,
+            cy: 610,
+            ease: INOUT,
+          },
+          {
+            t: 14.15,
+            x: workingS.cx - 30,
+            y: workingS.cy + 30,
+            s: 1.45,
+            rx: 10,
+            ry: 14,
+            rz: -2,
+            cy: 520,
+            ease: "linear",
+          },
+          {
+            t: 14.45,
+            x: workingS.cx - 40,
+            y: workingS.cy + 30,
+            s: 1.4,
+            rx: 10,
+            ry: 14,
+            rz: -2,
+            cy: 520,
+            ease: INOUT,
+          },
+          {
+            t: 16.75,
+            ...P(panelD, { s: 1.0, rx: 12, ry: 8, rz: -2, cy: 470, x: 900, y: 440 }),
+            ease: INOUT,
+          },
+          {
+            t: 17.8,
+            x: fanX + 250,
+            y: fanY + 150,
+            s: 1.55,
+            rx: 16,
+            ry: -8,
+            rz: 2,
+            cy: 470,
+            ease: "cubic-bezier(.3,0,.7,1)",
+          },
+          {
+            t: 18.9,
+            x: fanX + 300,
+            y: fanY + 230,
+            s: 1.4,
+            rx: 12,
+            ry: -4,
+            rz: 1,
+            cy: 500,
+            ease: "cubic-bezier(.2,.9,.25,1)",
+          },
+          {
+            t: 19.2,
+            ...P(panelD, { s: 1.0, rx: 8, ry: 4, rz: -1, cy: 520, x: 900, y: 440 }),
+            ease: "linear",
+          },
+          {
+            t: 21.5,
+            ...P(panelD, { s: 1.02, rx: 8, ry: 2, rz: -1, cy: 520, x: 905, y: 440 }),
+            ease: INOUT,
+          },
+          { t: 22.3, ...P(resolved, { s: 1.3, rx: 8, ry: -12, rz: 1, cy: 470 }), ease: INOUT },
+          { t: 23.0, ...P(report, { s: 1.5, rx: 5, ry: -8, rz: 1, cy: 450 }), ease: "linear" },
+          {
+            t: 24.9,
+            ...P(report, { s: 1.58, rx: 3, ry: -6, rz: 0.5, cy: 450, x: report.cx + 20 }),
+            ease: "cubic-bezier(.55,0,.2,1)",
+          },
+          { t: 25.6, x: 800, y: 420, s: 0.62, rx: 38, ry: -28, rz: 8, z: -300, ease: "linear" },
+          { t: 30.6, x: 800, y: 380, s: 0.56, rx: 44, ry: -34, rz: 10, z: -520, ease: "linear" },
+          { t: 39, x: 800, y: 380, s: 0.56, rx: 44, ry: -34, rz: 10, z: -520 },
+        ]);
+        // Sky: slow drift with a kick on the big moves.
+        track($("sky"), [
+          { t: 0, tf: "translate(0px, 0px) scale(1.04)" },
+          { t: 5.95, tf: "translate(-30px, -12px) scale(1.04)", ease: "cubic-bezier(.2,.9,.25,1)" },
+          { t: 6.6, tf: "translate(-110px, -40px) scale(1.12)" },
+          {
+            t: 18.9,
+            tf: "translate(-150px, -60px) scale(1.12)",
+            ease: "cubic-bezier(.2,.9,.25,1)",
+          },
+          { t: 19.5, tf: "translate(-190px, -40px) scale(1.06)" },
+          {
+            t: 24.9,
+            tf: "translate(-200px, -30px) scale(1.06)",
+            ease: "cubic-bezier(.2,.9,.25,1)",
+          },
+          { t: 25.6, tf: "translate(-120px, -90px) scale(1.15)" },
+          { t: 39, tf: "translate(-60px, -120px) scale(1.18)" },
+        ]);
+
+        // ---------------------------------------------------------------- cursor (on the screen plane)
+        {
+          const ta = [textarea.x + 120, textarea.cy];
+          const btn = [startBtn.cx, startBtn.cy];
+          const cur = $("cur");
+          const at = (p) => `translate(${p[0] - 4}px, ${p[1] - 3}px)`;
+          track(cur, [
+            { t: 10.0, tf: at([form.x + form.w * 0.75, form.y + form.h + 80]) },
+            { t: 10.45, tf: at(ta) },
+            { t: 11.95, tf: at(ta) },
+            { t: 12.25, tf: at(btn) },
+          ]);
+          windowed(cur, 10.05, 12.55, 0.15, 0.15);
+          anim(
+            $("curInner"),
+            [{ transform: "none" }, { transform: "scale(.8)", offset: 0.3 }, { transform: "none" }],
+            { at: 10.45, dur: 0.22, fill: "none" },
+          );
+          anim(
+            $("curInner").firstElementChild,
+            [{ transform: "none" }, { transform: "scale(.8)", offset: 0.3 }, { transform: "none" }],
+            { at: 12.25, dur: 0.22, fill: "none" },
+          );
+          ripple(ta, 10.5);
+          ripple(btn, 12.3);
+        }
+
+        // ---------------------------------------------------------------- outro
+        windowed($("outro"), 30.75, 60, 0.25, 0);
+        track($("logoSpin"), [
+          {
+            t: 30.75,
+            tf: "translateZ(-1600px) rotateY(-540deg) rotateX(20deg)",
+            ease: "cubic-bezier(.15,.85,.25,1)",
+          },
+          { t: 31.5, tf: "translateZ(0px) rotateY(0deg) rotateX(0deg)" },
+        ]);
+        anim($("logoSpin"), [{ opacity: 0 }, { opacity: 1 }], { at: 30.75, dur: 0.2 });
+        track($("sheen"), [
+          { t: 31.75, tf: "translateX(0px) rotate(20deg)", ease: "cubic-bezier(.5,0,.3,1)" },
+          { t: 32.45, tf: "translateX(380px) rotate(20deg)" },
+        ]);
+        [
+          ["oTitle", 31.55],
+          ["oTag", 31.95],
+          ["oPill", 32.45],
+          ["oUrl", 32.8],
+          ["oFork", 33.15],
+        ].forEach(([id, t]) =>
+          anim(
+            $(id),
+            [
+              { opacity: 0, transform: "translateY(26px)", filter: "blur(6px)" },
+              { opacity: 1, transform: "none", filter: "blur(0px)" },
+            ],
+            {
+              at: t,
+              dur: 0.6,
+              ease: OUT,
+            },
+          ),
+        );
+        // Flashes on the two drops and the logo.
+        [
+          [6.0, 0.18],
+          [19.0, 0.12],
+          [31.0, 0.35],
+        ].forEach(([t, a]) =>
+          anim($("flash"), [{ opacity: 0 }, { opacity: a, offset: 0.15 }, { opacity: 0 }], {
+            at: t - 0.03,
+            dur: 0.35,
+            ease: "ease-out",
+            fill: "none",
+          }),
+        );
+        anim($("glowbg"), [{ opacity: 0.6 }, { opacity: 1 }], { at: 6.0, dur: 0.8 });
+      };
+
+      window.layoutTime = 0;
+      Kit.timeline([[window.CUES.length, 0, window.CUES.length]]);
+    </script>
+  </body>
+</html>
