@@ -225,6 +225,27 @@ function mergeRebranded(file: string): boolean {
   }
 }
 
+// The fork's own tools add a fixed number of bytes to upstream's measured agent context, so the
+// merge keeps that difference on top of upstream's new values instead of taking either side.
+const BUDGET = "apps/server/src/provider/agentContextBudget.json";
+
+function mergeBudget(base: string, ref: string) {
+  const at = (rev: string): Record<string, number> | undefined =>
+    gitStatus("cat-file", "-e", `${rev}:${BUDGET}`).status === 0
+      ? JSON.parse(git("show", `${rev}:${BUDGET}`))
+      : undefined;
+  const [atBase, ours, theirs] = [at(base), at("HEAD"), at(ref)];
+  if (atBase === undefined || ours === undefined || theirs === undefined) return;
+  const merged = Object.fromEntries(
+    Object.entries(theirs).map(([key, value]) => {
+      const forkDelta = (ours[key] ?? 0) - (atBase[key] ?? ours[key] ?? 0);
+      return [key, value + forkDelta];
+    }),
+  );
+  write(BUDGET, `${JSON.stringify(merged, null, 2)}\n`);
+  git("add", "--", BUDGET);
+}
+
 function merge(ref: string) {
   if (gitStatus("merge-base", "--is-ancestor", ref, "HEAD").status === 0) {
     console.log(`Already up to date with ${ref}.`);
@@ -253,6 +274,8 @@ function merge(ref: string) {
       removedDirs.some((dir) => file.startsWith(`${dir}/`));
     if (dropped) git("rm", "-q", "-f", "--", file);
   }
+
+  mergeBudget(base, ref);
 
   for (const file of unmerged()) {
     if (file === "pnpm-lock.yaml") {

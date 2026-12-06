@@ -1,4 +1,5 @@
 import { createMemoryHistory } from "@tanstack/react-router";
+import { projectCoordinatorId } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import { expect, it, vi } from "vite-plus/test";
@@ -12,6 +13,7 @@ import { getRouter } from "~/router";
 import {
   ENVIRONMENT_ID,
   installFakeEnvironment,
+  PROJECT_ID,
   threadWithHistory,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
@@ -46,9 +48,10 @@ vi.mock(import("~/state/server"), async (original) => {
 });
 
 it("keeps custom thread shortcuts working after the composer takes focus", async () => {
-  const first = threadWithHistory("thread-a", 1);
-  const second = threadWithHistory("thread-b", 1);
-  const third = threadWithHistory("thread-c", 1);
+  // The fork's sidebar lists project coordinator chats only; equal ages sort by id.
+  const first = threadWithHistory(projectCoordinatorId(PROJECT_ID, 1), 1);
+  const second = threadWithHistory(projectCoordinatorId(PROJECT_ID, 2), 1);
+  const third = threadWithHistory(projectCoordinatorId(PROJECT_ID), 1);
   const threads = [first, second, third];
   using _environment = installFakeEnvironment(threads);
   using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
@@ -57,7 +60,7 @@ it("keeps custom thread shortcuts working after the composer takes focus", async
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
   });
   await page.viewport(1400, 900);
-  const path = (id: string) => `/${ENVIRONMENT_ID}/${id}`;
+  const path = (id: string) => `/${ENVIRONMENT_ID}/${encodeURIComponent(id)}`;
   const router = getRouter(createMemoryHistory({ initialEntries: [path(first.id)] }));
   await router.load();
   await using _app = await render(<AppRoot router={router} />, {

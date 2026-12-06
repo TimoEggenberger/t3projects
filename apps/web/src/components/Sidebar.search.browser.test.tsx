@@ -1,4 +1,5 @@
 import { createMemoryHistory } from "@tanstack/react-router";
+import { projectCoordinatorId } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import { expect, it, vi } from "vite-plus/test";
@@ -13,6 +14,7 @@ import { getRouter } from "~/router";
 import {
   ENVIRONMENT_ID,
   installFakeEnvironment,
+  PROJECT_ID,
   threadWithHistory,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
@@ -31,8 +33,15 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
 });
 
 it("keeps the search query and results after opening a result", async () => {
-  const first = threadWithHistory("search-first", 1);
-  const second = threadWithHistory("search-second", 1);
+  // The fork's sidebar searches project coordinator chats only.
+  const first = {
+    ...threadWithHistory(projectCoordinatorId(PROJECT_ID), 1),
+    title: "Thread search-first",
+  };
+  const second = {
+    ...threadWithHistory(projectCoordinatorId(PROJECT_ID, 1), 1),
+    title: "Thread search-second",
+  };
   using _environment = installFakeEnvironment([first, second]);
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
@@ -51,14 +60,18 @@ it("keeps the search query and results after opening a result", async () => {
   const search = screen.getByRole("combobox", { name: "Search coordinator chats" });
   const results = screen.getByRole("listbox", { name: "Thread search results" });
   await vi.waitFor(() => {
-    expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${second.id}`);
+    expect(decodeURIComponent(router.state.location.pathname)).toBe(
+      `/${ENVIRONMENT_ID}/${second.id}`,
+    );
   });
   await userEvent.fill(search, "search-");
   await expect.element(results.getByRole("option")).toHaveLength(2);
 
   await results.getByRole("option", { name: new RegExp(first.title) }).click();
   await vi.waitFor(() => {
-    expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${first.id}`);
+    expect(decodeURIComponent(router.state.location.pathname)).toBe(
+      `/${ENVIRONMENT_ID}/${first.id}`,
+    );
   });
   await expect.element(search).toHaveValue("search-");
   await expect.element(results.getByRole("option")).toHaveLength(2);
@@ -117,7 +130,9 @@ it("keeps the search query and results after opening a result", async () => {
   await userEvent.fill(search, "search-");
   await results.getByRole("option", { name: new RegExp(second.title) }).click();
   await vi.waitFor(() => {
-    expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${second.id}`);
+    expect(decodeURIComponent(router.state.location.pathname)).toBe(
+      `/${ENVIRONMENT_ID}/${second.id}`,
+    );
   });
   await userEvent.fill(search, "session only");
   await userEvent.keyboard("{Escape}");

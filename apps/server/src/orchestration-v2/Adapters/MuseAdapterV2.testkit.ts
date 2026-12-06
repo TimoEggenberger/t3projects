@@ -110,11 +110,28 @@ function clientRequestId(frame: unknown): number | undefined {
     : undefined;
 }
 
+// Recorded fixtures carry the client name of the build that recorded them.
+function withAnyClientInfo(expected: Record<string, unknown>): Record<string, unknown> {
+  const params = expected.params;
+  if (expected.method !== "initialize" || !isRecord(params) || !isRecord(params.clientInfo)) {
+    return expected;
+  }
+  const clientInfo = {
+    ...params.clientInfo,
+    name: MUSE_REPLAY_ANY,
+    title: MUSE_REPLAY_ANY,
+    version: MUSE_REPLAY_ANY,
+  };
+  return { ...expected, params: { ...params, clientInfo } };
+}
+
 function withRequestId(expected: unknown, actual: unknown): unknown {
+  if (!isRecord(expected)) return expected;
   const actualId = clientRequestId(actual);
-  return isRecord(expected) && clientRequestId(expected) !== undefined && actualId !== undefined
-    ? { ...expected, id: actualId }
-    : expected;
+  const frame = withAnyClientInfo(expected);
+  return clientRequestId(expected) !== undefined && actualId !== undefined
+    ? { ...frame, id: actualId }
+    : frame;
 }
 
 /** A write may not match past one of these: it would be a turn early. */
