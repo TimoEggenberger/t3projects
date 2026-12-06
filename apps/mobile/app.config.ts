@@ -400,7 +400,7 @@ const config: ExpoConfig = {
       {
         microphonePermission: "Allow T3Projects to use your microphone for voice input.",
         recordAudioAndroid: true,
-        enableBackgroundPlayback: false,
+        enableBackgroundPlayback: true,
         enableBackgroundRecording: false,
       },
     ],
